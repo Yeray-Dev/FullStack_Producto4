@@ -1,0 +1,248 @@
+{
+  "info": {
+    "_postman_id": "d54f8cea-747e-4327-ae80-37ec90c64d2c",
+    "name": "Tándem-Login",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "60447020",
+    "_collection_link": "https://go.postman.co/collection/60447020-d54f8cea-747e-4327-ae80-37ec90c64d2c?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Login correcto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Devuelve un token\", () => pm.expect(json.data.login.token).to.be.a(\"string\"))\npm.collectionVariables.set(\"token\", json.data.login.token)"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_0h5t}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    token\n    usuario { id email role }\n  }\n}",
+            "variables": "{ \"input\": { \"email\": \"diego@uni.es\", \"password\": \"1234\" } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login contraseña incorrecta",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Responde 401\", () => pm.response.to.have.status(401))\npm.test(\"Error CREDENCIALES_INVALIDAS\", () =>\n  pm.expect(json.errors[0].extensions.code).to.eql(\"CREDENCIALES_INVALIDAS\"))\npm.test(\"Mensaje genérico\", () =>\n  pm.expect(json.errors[0].message).to.eql(\"Email o contraseña incorrectos.\"))"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    token\n    usuario { id email role }\n  }\n}",
+            "variables": "{ \"input\": { \"email\": \"diego@uni.es\", \"password\": \"mal\" } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login email inexistente",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Responde 401\", () => pm.response.to.have.status(401))\npm.test(\"Error CREDENCIALES_INVALIDAS\", () =>\n  pm.expect(json.errors[0].extensions.code).to.eql(\"CREDENCIALES_INVALIDAS\"))\npm.test(\"Mensaje genérico\", () =>\n  pm.expect(json.errors[0].message).to.eql(\"Email o contraseña incorrectos.\"))"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    token\n    usuario { id email role }\n  }\n}",
+            "variables": "{ \"input\": { \"email\": \"nadie@uni.es\", \"password\": \"1234\" } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Yo sin token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Responde 401\", () => pm.response.to.have.status(401))\npm.test(\"Error NO_AUTENTICADO\", () =>\n  pm.expect(json.errors[0].extensions.code).to.eql(\"NO_AUTENTICADO\"))"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "{ yo { email role } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Yo con token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Responde 200\", () => pm.response.to.have.status(200))\npm.test(\"Devuelve a Diego como ADMIN\", () => {\n  pm.expect(json.data.yo.email).to.eql(\"diego@uni.es\")\n  pm.expect(json.data.yo.role).to.eql(\"ADMIN\")\n})"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{json_web_token_19an}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "{ yo { email role } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Yo con token mal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json()\npm.test(\"Responde 401\", () => pm.response.to.have.status(401))\npm.test(\"Error NO_AUTENTICADO\", () =>\n  pm.expect(json.errors[0].extensions.code).to.eql(\"NO_AUTENTICADO\"))"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "ayJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZiMDljZTQ4NzFjYzc4ZmI1ODc2ODMwYyIsImVtYWlsIjoiZGllZ29AdW5pLmVzIiwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzk1OTcxOTQyLCJleHAiOjE3OTU5NzkxNDJ9.gbdXlHYXz7_7fbYLppFO-z607nNcGVIYC-g_iYVVJe4",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "graphql",
+          "graphql": {
+            "query": "{ yo { email role } }"
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0h5t",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_19an",
+      "secret": true
+    }
+  ]
+}

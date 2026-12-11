@@ -1,0 +1,253 @@
+{
+  "info": {
+    "name": "Intercambios",
+    "description": "Operaciones GraphQL del módulo de intercambios. La variable baseUrl apunta al servidor; intercambioId se rellena sola al publicar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000/graphql"
+    },
+    {
+      "key": "intercambioId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "0 · Salud del servidor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { health }\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "1 · Listar intercambios",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { intercambios { id titulo idioma nivel aCambioDe modalidad seleccionado } }\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 · Publicar intercambio",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const d = pm.response.json().data;",
+              "if (d && d.publicarIntercambio) {",
+              "  pm.collectionVariables.set('intercambioId', d.publicarIntercambio.id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation Publicar($i: NuevoIntercambio!) { publicarIntercambio(intercambio: $i) { id titulo seleccionado } }\",\"variables\":{\"i\":{\"titulo\":\"Alemán por español los jueves\",\"email\":\"erik@uni.es\",\"fecha\":\"2026-11-22\",\"descripcion\":\"Busco intercambio semanal en la biblioteca de la facultad.\",\"tipo\":\"OFFER\",\"idioma\":\"DE\",\"nivel\":\"NT\",\"aCambioDe\":\"ES\",\"modalidad\":\"IN_PERSON\",\"disponibilidad\":\"Jueves por la tarde\"}}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "3 · Buscar por id",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query Buscar($id: ID!) { intercambio(id: $id) { id titulo descripcion seleccionado } }\",\"variables\":{\"id\":\"{{intercambioId}}\"}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "4 · Seleccionar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation Sel($id: ID!) { seleccionarIntercambio(id: $id) { id titulo seleccionado } }\",\"variables\":{\"id\":\"{{intercambioId}}\"}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "5 · Listar seleccionados",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"query { intercambiosSeleccionados { id titulo seleccionado } }\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "6 · Deseleccionar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation Desel($id: ID!) { deseleccionarIntercambio(id: $id) { id titulo seleccionado } }\",\"variables\":{\"id\":\"{{intercambioId}}\"}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "7 · Borrar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation Borrar($id: ID!) { borrarIntercambio(id: $id) { id titulo } }\",\"variables\":{\"id\":\"{{intercambioId}}\"}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "8 · Error: datos inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation Publicar($i: NuevoIntercambio!) { publicarIntercambio(intercambio: $i) { id } }\",\"variables\":{\"i\":{\"titulo\":\"\",\"email\":\"no-es-un-email\",\"fecha\":\"ayer\",\"descripcion\":\"Prueba de validación.\",\"tipo\":\"OFFER\",\"idioma\":\"EN\",\"nivel\":\"C1\",\"aCambioDe\":\"EN\",\"modalidad\":\"ONLINE\",\"disponibilidad\":\"Tardes\"}}}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "9 · Error: id inexistente",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"query\":\"mutation { borrarIntercambio(id: \\\"000000000000000000000000\\\") { id } }\"}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}",
+          "host": [
+            "{{baseUrl}}"
+          ]
+        }
+      }
+    }
+  ]
+}
