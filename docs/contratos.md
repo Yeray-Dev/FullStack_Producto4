@@ -1,0 +1,56 @@
+# Contratos Producto 4
+
+## A — Cliente fetch (Yeray)
+- Firma: `graphqlRequest(query, variables)` → devuelve `data` (Promise)
+- Errores que lanza:
+  - HTTP (500, 404…) o sin conexión → error de red
+  - `errors` de GraphQL → error con el `extensions.code` del servidor
+  - Más de 10 s sin respuesta → error de timeout
+- Si el código es `UNAUTHENTICATED` → redirige a login
+- Va con la cookie de sesión. Sin tokens ni `Authorization`
+- Nadie llama a fetch directamente: las páginas usan almacenaje.js y almacenaje.js usa graphqlRequest
+- almacenaje.js mantiene los mismos nombres de funciones que en el P2; las páginas no cambian
+
+| Función de almacenaje.js | Qué hace | Query/mutation (B/C) | Rol necesario (B) |
+|---|---|---|---|
+| obtenerUsuarioActivo() | Devuelve el usuario de la sesión actual | | |
+| obtenerUsuarios() | Lista todos los usuarios | | |
+| crearUsuario(datos) | Da de alta un usuario | | |
+| borrarUsuario(id) | Borra un usuario | | |
+| loguearUsuario(email, password) | Inicia sesión | | |
+| cerrarSesion() | Cierra la sesión | | |
+| publicarIntercambio(intercambio) | Crea un intercambio | | |
+| obtenerIntercambios() | Lista los intercambios | | |
+| borrarIntercambio(id) | Borra un intercambio | | |
+| obtenerSeleccion() | Devuelve los intercambios seleccionados por el usuario | | |
+| seleccionarIntercambio(id) | Añade un intercambio a la selección | | |
+| deseleccionarIntercambio(id) | Quita un intercambio de la selección | | |
+
+### Dudas para el grupo
+- **cerrarSesion()** ahora no es async y pasará a serlo, porque tiene que avisar al servidor. Las páginas que la llamen tendrán que hacer el await o redirigir después.
+- **Selección** (las 3 últimas funciones): en el P2 se guardaba en el navegador y ahora tiene que guardarse en el servidor. ¿Existe en el P3? Si no, C tiene que añadirla (por ejemplo, un campo en el usuario) y crear sus operaciones.
+- **obtenerUsuarioActivo()** saldrá de la sesión (por ejemplo, una query `me`), no del almacenamiento local.
+
+## B — Sesión y roles (Uri)
+- Login/logout: <mutation o ruta REST>
+- En la sesión se guarda: <userId, rol…>
+- Roles: <lista>
+- Error sin sesión: `UNAUTHENTICATED` · sin permiso: `FORBIDDEN`
+
+## C — Mongoose (Marc)
+- IDs al front: <`id` string / `_id`>
+- Fechas: <ISO / timestamp>
+- ¿Cambia algo del esquema GraphQL del P3?: <sí/no, qué>
+
+## D — Socket.io (Laura)
+- Recibe el servidor así: <función/export y archivo>
+- Eventos:
+
+| Evento | Quién emite | Datos |
+|---|---|---|
+| <nombre> | <cliente/servidor> | <payload> |
+
+## Común
+- Variables de entorno: PORT, MONGO_URI, SESSION_SECRET, SSL_KEY_PATH, SSL_CERT_PATH
+- Ramas `feat/...` → PR a develop
+- Límite para rellenar esto: sáb 12, 12:00
