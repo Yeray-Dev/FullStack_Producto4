@@ -1,11 +1,12 @@
-# Tándem – Backend 
+# Tándem
 
-Servicio web con **ExpressJS + GraphQL (Apollo Server) + MongoDB** (driver nativo, sin Mongoose). Todo el entorno corre en Docker, así que no hace falta instalar Node ni MongoDB en local.
+App de intercambio de idiomas. **Frontend** en HTML, CSS y JavaScript con Bootstrap, y **backend** con ExpressJS + GraphQL (Apollo Server) + MongoDB (driver nativo, sin Mongoose). Express sirve las dos partes. Todo el entorno corre en Docker, así que no hace falta instalar Node ni MongoDB en local.
 
 ## Requisitos
 
 - Docker 
 - Git
+- OpenSSL (en macOS ya viene LibreSSL), para generar los certificados
 - Postman 
 
 ## Arranque
@@ -14,14 +15,19 @@ Servicio web con **ExpressJS + GraphQL (Apollo Server) + MongoDB** (driver nativ
 git clone <url-del-repo>
 cd <carpeta-del-repo>
 cp .env.example .env
+# Genera los certificados (ver «Certificados HTTPS»)
 docker compose up --build
 ```
+
+Antes de levantar los contenedores, rellena `.env` y genera los certificados.
 
 Cuando todo va bien, los logs de la API muestran:
 
 ```
 API en http://localhost:4000/graphql
 ```
+
+El frontend está en `http://localhost:4000/`.
 
 Comandos útiles:
 
@@ -33,7 +39,27 @@ Comandos útiles:
 | `docker compose down` | Para y elimina los contenedores (los datos se conservan) |
 | `docker compose down -v` | Igual, pero **borra también los datos de MongoDB** |
 
-El código de `src/` está montado como volumen y la API se reinicia sola al guardar un archivo.
+`backend/src/` y `frontend/` están montados como volúmenes, y la API se reinicia sola al guardar un archivo del backend.
+
+## Certificados HTTPS
+
+Certificado autofirmado para `localhost`. Cada persona genera el suyo, con este comando **desde la raíz del repo**:
+
+```bash
+mkdir -p certs && openssl req -x509 -newkey rsa:2048 -nodes \
+  -keyout certs/server.key \
+  -out certs/server.crt \
+  -days 365 \
+  -subj "/CN=localhost" \
+  -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+```
+
+- No hace preguntas, así que puede ejecutarse en una pipeline. Si se repite, sobrescribe los archivos.
+- `certs/` está en `.gitignore` y `.dockerignore`: la clave **nunca** se sube a Git ni se copia en la imagen.
+- Docker monta la carpeta en `/app/certs`, en solo lectura.
+- Con HTTPS activo, el navegador avisará de que el certificado no es de confianza. Es lo esperado al ser autofirmado.
+
+Por ahora el servidor sigue siendo HTTP; HTTPS se activa en el ticket A-04.
 
 ## Variables de entorno
 
@@ -44,7 +70,9 @@ Se definen en `.env` (que **no se sube a Git**). El archivo `.env.example` tiene
 | `MONGO_USER` | Usuario administrador que crea el contenedor de MongoDB |
 | `MONGO_PASSWORD` | Contraseña de ese usuario |
 | `MONGODB_DB` | Nombre de la base de datos (por defecto `tandem`) |
-| `JWT_SECRET` | Clave con la que se firman y verifican los tokens del login. **Obligatoria**: sin ella el login falla. Usa un valor largo y aleatorio; nunca lo subas a Git |
+| `SESSION_SECRET` | Secreto de la aplicación. `docker-compose.yml` lo pasa también a la API como `JWT_SECRET`, con la que hoy se firman los tokens del login. **Obligatorio**: usa un valor largo y aleatorio |
+| `SSL_KEY_PATH` | Ruta de la clave privada dentro del contenedor: `/app/certs/server.key` |
+| `SSL_CERT_PATH` | Ruta del certificado dentro del contenedor: `/app/certs/server.crt` |
 
 Para generar un valor aleatorio: `openssl rand -hex 32`.
 
@@ -79,8 +107,8 @@ Notas:
 
 1. `mutation { login(input: { email, password }) { token usuario { id name role } } }` devuelve un token válido durante 2 horas.
 2. Las peticiones que lo necesiten envían la cabecera `Authorization: Bearer <token>`.
-3. En `src/index.js`, el contexto de Apollo lee esa cabecera, verifica el token y deja el usuario en `contexto.usuario` (o `null` si no hay token válido).
-4. Los resolvers protegen operaciones con las funciones de `src/login/autorizacion.js`:
+3. En `backend/src/index.js`, el contexto de Apollo lee esa cabecera, verifica el token y deja el usuario en `contexto.usuario` (o `null` si no hay token válido).
+4. Los resolvers protegen operaciones con las funciones de `backend/src/login/autorizacion.js`:
    - `exigirUsuario(contexto)`: exige sesión iniciada (error `NO_AUTENTICADO`, 401).
    - `exigirAdmin(contexto)`: exige además `role === "ADMIN"` (error `SIN_PERMISOS`, 403).
 
@@ -104,6 +132,19 @@ Para ver los datos de MongoDB con MongoDB Compass:
 `mongodb://USUARIO:CONTRASEÑA@localhost:27017/?authSource=admin`
 
 ## Estructura del proyecto
+
+```
+backend/
+├── Dockerfile
+├── package.json
+└── src/
+frontend/             # HTML, CSS y JS que sirve Express
+docs/
+mockup/
+docker-compose.yml
+```
+
+Dentro de `backend/src/`:
 
 ```
 src/
@@ -148,11 +189,11 @@ Cada carpeta es un **dominio**: un tema del negocio con sus datos y reglas. Cada
 El proyecto usa módulos ES (`import`/`export`, `"type": "module"`). Para añadir un paquete sin instalar Node en local:
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app node:22-slim npm install <paquete>
+docker run --rm -v "$PWD/backend":/app -w /app node:22-slim npm install <paquete>
 docker compose up -d --build
 ```
 
-Sube siempre `package.json` y `package-lock.json`. No se sube `node_modules`.
+Se ejecuta desde la raíz. Sube siempre `backend/package.json` y `backend/package-lock.json`. No se sube `node_modules`.
 
 ## Normas del grupo
 
