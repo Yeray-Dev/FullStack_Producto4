@@ -2,6 +2,8 @@ import express from "express"
 import { ApolloServer } from "@apollo/server"
 import { expressMiddleware } from "@as-integrations/express5"
 import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge"
+import path from 'node:path';
+
 import "./db/connection.js"
 import { typeDefs as intercambioTypeDefs } from "./intercambio/typeDefs.js"
 import { resolvers as intercambioResolvers } from "./intercambio/resolvers.js"
