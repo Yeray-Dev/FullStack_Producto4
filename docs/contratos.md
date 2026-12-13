@@ -14,17 +14,17 @@
 | Función de almacenaje.js | Qué hace | Query/mutation (B/C) | Rol necesario (B) |
 |---|---|---|---|
 | obtenerUsuarioActivo() | Devuelve el usuario de la sesión actual | | |
-| obtenerUsuarios() | Lista todos los usuarios | | |
-| crearUsuario(datos) | Da de alta un usuario | | |
-| borrarUsuario(id) | Borra un usuario | | |
+| obtenerUsuarios() | Lista todos los usuarios | query `usuarios` | |
+| crearUsuario(datos) | Da de alta un usuario | mutation `crearUsuario(usuario)` | |
+| borrarUsuario(id) | Borra un usuario | mutation `borrarUsuario(id)` | |
 | loguearUsuario(email, password) | Inicia sesión | | |
 | cerrarSesion() | Cierra la sesión | | |
-| publicarIntercambio(intercambio) | Crea un intercambio | | |
-| obtenerIntercambios() | Lista los intercambios | | |
-| borrarIntercambio(id) | Borra un intercambio | | |
-| obtenerSeleccion() | Devuelve los intercambios seleccionados por el usuario | | |
-| seleccionarIntercambio(id) | Añade un intercambio a la selección | | |
-| deseleccionarIntercambio(id) | Quita un intercambio de la selección | | |
+| publicarIntercambio(intercambio) | Crea un intercambio | mutation `publicarIntercambio(intercambio)` | |
+| obtenerIntercambios() | Lista los intercambios | query `intercambios` | |
+| borrarIntercambio(id) | Borra un intercambio | mutation `borrarIntercambio(id)` | |
+| obtenerSeleccion() | Devuelve los intercambios seleccionados por el usuario | query `intercambiosSeleccionados` (el front usa solo el `id`) | |
+| seleccionarIntercambio(id) | Añade un intercambio a la selección | mutation `seleccionarIntercambio(id)` | |
+| deseleccionarIntercambio(id) | Quita un intercambio de la selección | mutation `deseleccionarIntercambio(id)` | |
 
 ### Dudas para el grupo
 - **cerrarSesion()** ahora no es async y pasará a serlo, porque tiene que avisar al servidor. Las páginas que la llamen tendrán que hacer el await o redirigir después.
@@ -38,9 +38,16 @@
 - Error sin sesión: `UNAUTHENTICATED` · sin permiso: `FORBIDDEN`
 
 ## C — Mongoose (Marc)
-- IDs al front: <`id` string / `_id`>
-- Fechas: <ISO / timestamp>
-- ¿Cambia algo del esquema GraphQL del P3?: <sí/no, qué>
+- IDs al front: `id` en texto (ObjectId de Mongo), nunca `_id`. El front no puede usar `Number(id)`: daría `NaN`
+- Fechas: texto `AAAA-MM-DD` (`fecha` y `createdAt`), igual que en el P2
+- Enums en mayúsculas como en el P3 (`DE`, `IN_PERSON`, `OFFER`, `STUDENT`). `almacenaje.js` convierte desde y hacia los valores del front
+- Las operaciones del P3 mantienen su nombre. Cambios en el esquema GraphQL:
+  - `seleccionado` pasa a ser por usuario: indica si lo ha seleccionado el usuario de la sesión
+  - `NuevoIntercambio.email` pasa a opcional: por defecto, el de la sesión. Solo un admin puede indicar otro
+  - Nueva query `intercambiosPorIdioma`, solo admin: lista de `{ idioma, total }`
+- Errores: `DATOS_INVALIDOS` (400, con la lista en `extensions.errores`), `NO_ENCONTRADO` (404), `EMAIL_REPETIDO` (409)
+- Necesito de B: `context.user = { id, rol }`, `requireAuth` y `requireRole`
+- Duda: ¿un usuario normal ve todos los intercambios en el dashboard o solo los suyos?
 
 ## D — Socket.io (Laura)
 - Recibe el servidor así: <función/export y archivo>
