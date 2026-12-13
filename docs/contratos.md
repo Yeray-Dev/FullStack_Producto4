@@ -21,6 +21,7 @@
 | cerrarSesion() | Cierra la sesión | | |
 | publicarIntercambio(intercambio) | Crea un intercambio | mutation `publicarIntercambio(intercambio)` | |
 | obtenerIntercambios() | Lista los intercambios | query `intercambios` | |
+| obtenerMisIntercambios() | Lista los intercambios del usuario (todos si es admin) | query `misIntercambios` | |
 | borrarIntercambio(id) | Borra un intercambio | mutation `borrarIntercambio(id)` | |
 | obtenerSeleccion() | Devuelve los intercambios seleccionados por el usuario | query `intercambiosSeleccionados` (el front usa solo el `id`) | |
 | seleccionarIntercambio(id) | Añade un intercambio a la selección | mutation `seleccionarIntercambio(id)` | |
@@ -47,7 +48,8 @@
   - Nueva query `intercambiosPorIdioma`, solo admin: lista de `{ idioma, total }`
 - Errores: `DATOS_INVALIDOS` (400, con la lista en `extensions.errores`), `NO_ENCONTRADO` (404), `EMAIL_REPETIDO` (409)
 - Necesito de B: `context.user = { id, rol }`, `requireAuth` y `requireRole`
-- Duda: ¿un usuario normal ve todos los intercambios en el dashboard o solo los suyos?
+- Decidido: el dashboard muestra todos los intercambios; en la página Intercambios cada uno ve y borra solo los suyos, y el admin todos; Usuarios es solo para el admin
+  - Nueva query `misIntercambios`: los del usuario de la sesión, o todos si es admin
 
 ## D — Socket.io (Laura)
 - Recibe el servidor así: <función/export y archivo>

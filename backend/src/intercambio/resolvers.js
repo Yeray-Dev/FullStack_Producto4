@@ -5,6 +5,7 @@
  */
 import { GraphQLError } from "graphql"
 import * as service from "./service.js"
+import { exigirUsuario } from "../login/autorizacion.js"
 import { validarNuevo } from "./validacion.js"
 
 const noEncontrado = (id) => 
@@ -20,11 +21,11 @@ const noEncontrado = (id) =>
 
 export const resolvers = {
   Query: {
-    intercambios: () => service.listar(),
-    intercambio: (_padre, { id }) => service.buscar(id),
-    intercambiosSeleccionados: () => service.listarSeleccionados(),
+    intercambios: (_padre, _args, contexto) => service.listar(contexto.usuario?.id),
+    intercambio: (_padre, { id }, contexto) => service.buscar(id, contexto.usuario?.id),
+    intercambiosSeleccionados: (_padre, _args, contexto) =>
+      service.listarSeleccionados(exigirUsuario(contexto).id),
   },
-
   Mutation: {
     publicarIntercambio: (_padre, { intercambio }) => {
       const errores = validarNuevo(intercambio)
@@ -37,14 +38,14 @@ export const resolvers = {
       return borrado
     },
 
-    seleccionarIntercambio: async (_padre, { id }) => {
-      const seleccionado = await service.marcarSeleccion(id, true)
+    seleccionarIntercambio: async (_padre, { id }, contexto) => {
+      const seleccionado = await service.marcarSeleccion(id, exigirUsuario(contexto).id, true)
       if (!seleccionado) throw noEncontrado(id)
       return seleccionado
     },
 
-    deseleccionarIntercambio: async (_padre, { id }) => {
-      const deseleccionado = await service.marcarSeleccion(id, false)
+    deseleccionarIntercambio: async (_padre, { id }, contexto) => {
+      const deseleccionado = await service.marcarSeleccion(id, exigirUsuario(contexto).id, false)
       if (!deseleccionado) throw noEncontrado(id)
       return deseleccionado
     },
