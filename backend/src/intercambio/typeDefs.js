@@ -10,6 +10,12 @@ export const typeDefs = `#graphql
   enum Nivel { A1 A2 B1 B2 C1 C2 NT }
   enum Modalidad { IN_PERSON ONLINE BOTH }
 
+  "Quien publica el intercambio. Solo los datos que se ven en la tarjeta."
+  type Autor {
+    name: String!
+    faculty: String!
+  }
+
   type Intercambio {
     id: ID!
     titulo: String!
@@ -22,7 +28,10 @@ export const typeDefs = `#graphql
     aCambioDe: Idioma!
     modalidad: Modalidad!
     disponibilidad: String!
+    "true si lo ha seleccionado el usuario de la sesión."
     seleccionado: Boolean!
+    "Null si el usuario ya no existe."
+    autor: Autor
   }
 
   input NuevoIntercambio {
