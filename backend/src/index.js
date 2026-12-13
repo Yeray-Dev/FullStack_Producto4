@@ -2,6 +2,8 @@ import express from "express"
 import { ApolloServer } from "@apollo/server"
 import { expressMiddleware } from "@as-integrations/express5"
 import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge"
+import path from 'node:path';
+
 import "./db/connection.js"
 import { typeDefs as intercambioTypeDefs } from "./intercambio/typeDefs.js"
 import { resolvers as intercambioResolvers } from "./intercambio/resolvers.js"
@@ -17,6 +19,9 @@ await inicializarIntercambios()
 await inicializarUsuarios()
 
 const PORT = process.env.PORT || 4000
+const FRONTENDPATH = path.join(process.cwd(), "/frontend")
+
+
 
 const baseTypeDefs = `
 	type Query {
@@ -44,5 +49,8 @@ await server.start()
 const app = express()
 
 app.use("/graphql", express.json(), expressMiddleware(server, {context: contexto}))
-
+app.use(express.static(FRONTENDPATH))
+app.get('/', (req, res) => {
+	res.redirect("/src/login.html")
+})
 app.listen(PORT, () => console.log(`API en http://localhost:${PORT}/graphql`))
