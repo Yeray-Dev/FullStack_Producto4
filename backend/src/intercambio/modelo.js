@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { auditoria } from "../plugins/auditoria.js"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
@@ -83,5 +84,6 @@ intercambioSchema.virtual("autor", {
 intercambioSchema.index({ fecha: -1 })
 intercambioSchema.index({ email: 1, fecha: -1 })
 intercambioSchema.index({ seleccionadoPor: 1, fecha: -1 })
+intercambioSchema.plugin(auditoria)
 
 export const Intercambio = mongoose.model("Intercambio", intercambioSchema)

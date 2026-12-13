@@ -1,4 +1,6 @@
 import mongoose from "mongoose"
+import { Intercambio } from "../intercambio/modelo.js"
+import { auditoria } from "../plugins/auditoria.js"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
@@ -51,5 +53,25 @@ const usuarioSchema = new mongoose.Schema({
 
 usuarioSchema.index({ email: 1 }, { unique: true })
 usuarioSchema.index({ createdAt: -1 })
+usuarioSchema.plugin(auditoria)
+
+usuarioSchema.pre("save", async function () {
+	if (this.isNew || !this.isModified("email")) return
+	const anterior = await this.constructor.findById(this._id).lean()
+	this.$locals.emailAnterior = anterior?.email
+})
+
+usuarioSchema.post("save", async function (usuario) {
+	const { emailAnterior } = usuario.$locals
+	if (!emailAnterior) return
+	await Intercambio.updateMany({ email: emailAnterior }, { email: usuario.email })
+	usuario.$locals.emailAnterior = null
+})
+
+usuarioSchema.post("findOneAndDelete", async function (usuario) {
+	if (!usuario) return
+	await Intercambio.deleteMany({ email: usuario.email })
+	await Intercambio.updateMany({ seleccionadoPor: usuario._id }, { $pull: { seleccionadoPor: usuario._id } })
+})
 
 export const Usuario = mongoose.model("Usuario", usuarioSchema)
