@@ -8,16 +8,16 @@ export const typeDefs = `#graphql
         password: String!
     }
 
-    type AuthPayload {
-        token: String!
-        usuario: Usuario!
-
-    }
     type Mutation {
-        login(input: LoginInput!): AuthPayload!
+        "Inicia sesion y guarda el usuario en el servidor."
+        login(input: LoginInput!): Usuario!
+
+        "Cierra la sesion. Devuelve true aunque no hubiera ninguna."
+        logout: Boolean!
     }
-     type Query {
-    "Devuelve el usuario"
-    yo: Usuario!
+
+    type Query {
+        "Devuelve el usuario de la sesion, o null si no hay ninguna."
+        yo: Usuario
     }
-`;
+        `
