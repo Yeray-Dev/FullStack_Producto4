@@ -1,10 +1,11 @@
 FROM node:22-slim
 WORKDIR /app
 
-COPY package*.json ./
+COPY backend/package*.json ./
 RUN npm ci
 
-COPY src ./src
+COPY backend/src ./src
+COPY frontend ./frontend
 EXPOSE 4000
 
 CMD ["npm", "start"]

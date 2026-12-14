@@ -1,7 +1,12 @@
 import express from "express"
 import { ApolloServer } from "@apollo/server"
+import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer"
 import { expressMiddleware } from "@as-integrations/express5"
 import { mergeTypeDefs, mergeResolvers } from "@graphql-tools/merge"
+import path from 'node:path';
+import https from 'node:https'
+import fs from 'node:fs'
+
 import "./db/connection.js"
 import { typeDefs as intercambioTypeDefs } from "./intercambio/typeDefs.js"
 import { resolvers as intercambioResolvers } from "./intercambio/resolvers.js"
@@ -17,6 +22,12 @@ await inicializarIntercambios()
 await inicializarUsuarios()
 
 const PORT = process.env.PORT || 4000
+const FRONTENDPATH = path.join(process.cwd(), "/frontend")
+const CERTIFICADOS = { 
+	key : fs.readFileSync(process.env.SSL_KEY_PATH),
+	cert : fs.readFileSync(process.env.SSL_CERT_PATH)
+}
+
 
 const baseTypeDefs = `
 	type Query {
@@ -36,13 +47,23 @@ const contexto = async ({ req }) => {
   return { usuario }
 }
 
+const app = express()
 const typeDefs = mergeTypeDefs([baseTypeDefs, intercambioTypeDefs, usuarioTypeDefs, loginTypeDefs])
 const resolvers = mergeResolvers([baseResolvers, intercambioResolvers, usuarioResolvers, loginResolvers])
-const server = new ApolloServer({ typeDefs, resolvers, includeStacktraceInErrorResponses: false })
+const httpsServer = https.createServer(CERTIFICADOS, app)
+const server = new ApolloServer({ 
+	typeDefs, 
+	resolvers, 
+	includeStacktraceInErrorResponses: false,
+	plugins: [ApolloServerPluginDrainHttpServer({
+		httpServer : httpsServer
+	})],
+})
 await server.start()
 
-const app = express()
-
 app.use("/graphql", express.json(), expressMiddleware(server, {context: contexto}))
-
-app.listen(PORT, () => console.log(`API en http://localhost:${PORT}/graphql`))
+app.use(express.static(FRONTENDPATH))
+app.get('/', (req, res) => {
+	res.redirect("/src/login.html")
+})
+httpsServer.listen(PORT, () => console.log(`API en https://localhost/graphql`))
