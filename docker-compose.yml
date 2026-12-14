@@ -32,7 +32,7 @@ services:
       SSL_KEY_PATH: ${SSL_KEY_PATH:-/app/certs/server.key}
       SSL_CERT_PATH: ${SSL_CERT_PATH:-/app/certs/server.crt}
     ports:
-      - "4000:4000"
+      - "443:4000" 
     volumes:
       - ./backend/src:/app/src
       - ./frontend:/app/frontend

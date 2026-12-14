@@ -24,10 +24,10 @@ Antes de levantar los contenedores, rellena `.env` y genera los certificados.
 Cuando todo va bien, los logs de la API muestran:
 
 ```
-API en http://localhost:4000/graphql
+API en http://localhost/graphql
 ```
 
-El frontend está en `http://localhost:4000/`.
+El frontend está en `http://localhost/`.
 
 Comandos útiles:
 
@@ -119,14 +119,15 @@ Usuarios de la semilla (se crean solo si la colección está vacía): por ejempl
 Con `curl`:
 
 ```bash
-curl -X POST http://localhost:4000/graphql \
-  -H "Content-Type: application/json" \
-  -d '{"query":"{ health }"}'
+curl -X POST http://localhost/graphql \
+	-H "Content-Type: application/json" \
+	-d '{"query":"{ health }"}' \
+	--cacert certs/server.crt
 ```
 
 Respuesta esperada: `{"data":{"health":"ok"}}`.
 
-Con Postman: petición `POST` a `http://localhost:4000/graphql`, pestaña **Body → GraphQL**, y la consulta `{ health }`.
+Con Postman: petición `POST` a `http://localhost/graphql`, pestaña **Body → GraphQL**, y la consulta `{ health }`.
 
 Para ver los datos de MongoDB con MongoDB Compass:
 `mongodb://USUARIO:CONTRASEÑA@localhost:27017/?authSource=admin`
