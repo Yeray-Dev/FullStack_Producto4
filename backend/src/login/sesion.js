@@ -15,7 +15,12 @@ export const sesion = session({
 	secret: process.env.SESSION_SECRET,
 	resave: false,
 	saveUninitialized: false,
-	store: MongoStore.create({ client: mongoose.connection.getClient() }),
+		store: MongoStore.create({
+		client: mongoose.connection.getClient(),
+		dbName: process.env.MONGODB_DB || "tandem",
+		collectionName: "sesiones"
+	}),
+	
 	cookie: {
 		httpOnly: true,
 		sameSite: "lax",

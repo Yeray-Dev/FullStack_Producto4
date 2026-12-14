@@ -17,9 +17,11 @@ const abrirSesion = (req, usuario) =>
 	new Promise((resolve, reject) => {
 		req.session.regenerate((error) => {
 			if (error) return reject(error)
-			req.session.usuario = { id: usuario.id, role: usuario.role }
+			req.session.usuario = { id: usuario.id, role: usuario.role, email: usuario.email }
 			req.session.save((error) => (error ? reject(error) : resolve()))
 		})
+
+    
 	})
 
 export const resolvers = {
