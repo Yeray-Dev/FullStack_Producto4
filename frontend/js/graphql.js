@@ -22,9 +22,12 @@ export async function graphqlRequest(query, variables) {
 		body : JSON.stringify({
 			query,
 			variables
-		})
+		}),
+		signal: AbortSignal.timeout(10000)
 	})
-	} catch {
+	} catch(error) {
+		if (error.name === "TimeoutError" || error.name === "AbortError")
+			throw new ErrorApi("Superado el tiempo de espera.", "TIMEOUT")
 		throw new ErrorApi("No se ha podido conectar con el servidor.", "NETWORK_ERROR")
 	}
 
