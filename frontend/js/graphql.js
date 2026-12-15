@@ -39,7 +39,11 @@ export async function graphqlRequest(query, variables) {
 	
 	if (cuerpo.errors?.length) {
 		const error = cuerpo.errors[0]
-		throw new ErrorApi(error.message, error.extensions?.code ?? "GRAPHQL_ERROR", error.extensions)
+		const code = error.extensions?.code
+		if (code === "NO_AUTENTICADO" && window.location.pathname !== "/src/login.html")
+			window.location.href = "/src/login.html"
+
+		throw new ErrorApi(error.message, code ?? "GRAPHQL_ERROR", error.extensions)
 	}
 	
 	if (!respuesta.ok)
