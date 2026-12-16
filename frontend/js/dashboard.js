@@ -136,7 +136,7 @@ for (const zone of [cardList, cardListFav]){
 	zone.addEventListener('drop', async (event) => {
 		event.preventDefault()
 		event.currentTarget.classList.remove('active-zone')
-		const id = Number(event.dataTransfer.getData('text/plain'))
+		const id = event.dataTransfer.getData('text/plain')
 		try {
 			if (event.currentTarget === cardListFav){
 				await seleccionarIntercambio(id)

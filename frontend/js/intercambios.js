@@ -30,12 +30,12 @@ function mostrarError(texto) {
 	mensajeError.classList.toggle("d-none", texto === "")
 }
 
-function validar(i) {
+async function validar(i) {
 	if (i.titulo === "") return "El título es obligatorio."
 	if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(i.email)) return "El email no es válido."
 	if (i.fecha === "") return "Elige una fecha."
 	if (i.descripcion === "") return "La descripción es obligatoria."
-	if (!almacenaje.obtenerUsuarios().some(u => u.email === i.email)) return "Ese email no pertenece a ningún usuario registrado."
+	if (!(await almacenaje.obtenerUsuarios()).some(u => u.email === i.email)) return "Ese email no pertenece a ningún usuario registrado."
 	if (i.tipo === "") return "Elige el tipo de intercambio."
 	if (i.idioma === "") return "Elige el idioma."
 	if (i.nivel === "") return "Elige el nivel."
@@ -161,13 +161,13 @@ async function publicarIntercambio(event) {
 		disponibilidad: f.disponibilidad.value.trim()
 	}
 
-	const error = validar(intercambio)
-	if (error !== "") {
-		mostrarError(error)
-		return
-	}
-
 	try {
+		const error = await validar(intercambio)
+		if (error !== "") {
+			mostrarError(error)
+			return
+		}
+
 		await almacenaje.publicarIntercambio(intercambio)
 		mostrarError("")
 		formulario.reset()
@@ -183,7 +183,7 @@ async function borrarIntercambio(event) {
 	if (!boton) return
 
 	try {
-		await almacenaje.borrarIntercambio(Number(boton.dataset.id))
+		await almacenaje.borrarIntercambio(boton.dataset.id)
 		await consultarIntercambios()
 	} catch (error) {
 		mostrarError("No se pudo borrar el intercambio.")
