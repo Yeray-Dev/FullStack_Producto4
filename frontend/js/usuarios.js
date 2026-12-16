@@ -38,9 +38,9 @@ fillSelect(languageSelect, languages)
 fillSelect(roleSelect, roles)
 languageSelect.value = "es"
 
-function loadUsers() {
+async function loadUsers() {
 	try {
-		users = almacenaje.obtenerUsuarios()
+		users = await almacenaje.obtenerUsuarios()
 	} catch (error) {
 		users = []
 		showError(error)
@@ -117,7 +117,7 @@ function togglePassword(button, user) {
 	button.setAttribute("aria-label", visible ? "Mostrar contraseña" : "Ocultar contraseña")
 }
 
-userForm.addEventListener("submit", event => {
+userForm.addEventListener("submit", async event => {
 	event.preventDefault()
 
 	const name = nameInput.value.trim()
@@ -142,7 +142,7 @@ userForm.addEventListener("submit", event => {
 		return
 
 	try {
-		almacenaje.crearUsuario({
+		await almacenaje.crearUsuario({
 			name,
 			email,
 			password,
@@ -155,7 +155,7 @@ userForm.addEventListener("submit", event => {
 		return
 	}
 
-	loadUsers()
+	await loadUsers()
 	userForm.reset()
 	languageSelect.value = "es"
 	renderUsers(getVisibleUsers())
@@ -166,16 +166,16 @@ userForm.addEventListener("input", event => {
 	event.target.classList.remove("is-invalid")
 })
 
-userList.addEventListener("click", event => {
+userList.addEventListener("click", async event => {
 	const button = event.target.closest("[data-action]")
 	if (!button)
 		return
 
-	const user = users.find(user => user.id === Number(button.dataset.id))
+	const user = users.find(user => user.id === button.dataset.id)
 
 	if (!user) {
 		showError(new Error("Ese usuario ya no existe."))
-		loadUsers()
+		await loadUsers()
 		renderUsers(getVisibleUsers())
 		return
 	}
@@ -191,10 +191,10 @@ userList.addEventListener("click", event => {
 	deleteModal.show()
 })
 
-confirmDeleteButton.addEventListener("click", () => {
+confirmDeleteButton.addEventListener("click", async () => {
 	try {
-		const removed = almacenaje.borrarUsuario(pendingId)
-		loadUsers()
+		const removed = await almacenaje.borrarUsuario(pendingId)
+		await loadUsers()
 		renderUsers(getVisibleUsers())
 		showToast("Usuario eliminado", `${removed.name} ya no tiene acceso.`)
 	} catch (error) {
@@ -210,7 +210,7 @@ searchInput.addEventListener("input", () => {
 })
 
 
-loadUsers()
+await loadUsers()
 renderUsers(users)
 mostrarUsuarioActivo()
 configurarCierreSesion()
