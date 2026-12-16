@@ -11,6 +11,7 @@ import { fillSelect, getLabel, getInitials, formatDate, mostrarUsuarioActivo, co
 
 const userForm = document.querySelector("#user-form")
 const nameInput = document.querySelector("#user-name")
+const facultyInput = document.querySelector("#user-faculty")
 const emailInput = document.querySelector("#user-email")
 const emailFeedback = document.querySelector("#email-feedback")
 const passwordInput = document.querySelector("#user-password")
@@ -121,10 +122,12 @@ userForm.addEventListener("submit", async event => {
 	event.preventDefault()
 
 	const name = nameInput.value.trim()
+	const faculty = facultyInput.value.trim()
 	const email = emailInput.value.trim().toLowerCase()
 	const password = passwordInput.value
 
 	const nameOk = name !== ""
+	const facultyOk = faculty !== ""
 	const emailOk = emailPattern.test(email)
 	const emailRepeated = users.some(user => user.email.toLowerCase() === email)
 	const passwordOk = password.length >= 8
@@ -135,10 +138,11 @@ userForm.addEventListener("submit", async event => {
 		emailFeedback.textContent = "Escribe un email válido."
 
 	nameInput.classList.toggle("is-invalid", !nameOk)
+	facultyInput.classList.toggle("is-invalid", !facultyOk)
 	emailInput.classList.toggle("is-invalid", !emailOk || emailRepeated)
 	passwordInput.classList.toggle("is-invalid", !passwordOk)
 
-	if (!nameOk || !emailOk || emailRepeated || !passwordOk)
+	if (!nameOk || !facultyOk || !emailOk || emailRepeated || !passwordOk)
 		return
 
 	try {
@@ -146,7 +150,7 @@ userForm.addEventListener("submit", async event => {
 			name,
 			email,
 			password,
-			faculty: "",
+			faculty,
 			nativeLanguage: languageSelect.value,
 			role: roleSelect.value
 		})
