@@ -34,7 +34,7 @@ export async function graphqlRequest(query, variables) {
 
 	try{
 		cuerpo = await respuesta.json()
-	} catch {
+	} catch (error){
 		if (error.name === "TimeoutError" || error.name === "AbortError")
 			throw new ErrorApi("Superado el tiempo de espera.", "TIMEOUT")
 		throw new ErrorApi("La respuesta del servidor no es valida.", "NETWORK_ERROR")
