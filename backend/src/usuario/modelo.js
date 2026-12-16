@@ -1,10 +1,12 @@
 import mongoose from "mongoose"
 import { Intercambio } from "../intercambio/modelo.js"
 import { auditoria } from "../plugins/auditoria.js"
+import bcrypt from "bcryptjs"
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const FECHA = /^\d{4}-\d{2}-\d{2}$/
 const IDIOMAS = ["de", "ca", "es", "fr", "en", "it", "ja", "pt"]
+const COSTE_HASH = 10
 
 const hoy = () => new Date().toISOString().slice(0, 10)
 
@@ -54,6 +56,21 @@ const usuarioSchema = new mongoose.Schema({
 usuarioSchema.index({ email: 1 }, { unique: true })
 usuarioSchema.index({ createdAt: -1 })
 usuarioSchema.plugin(auditoria)
+
+// Cifra la contraseña antes de guardar.
+// Solo lo hace si es nueva o si ha cambiado.
+usuarioSchema.pre("save", async function () {
+	if (!this.isModified("password")) return
+	this.password = await bcrypt.hash(this.password, COSTE_HASH)
+})
+
+// save() no se ejecuta si se actualiza con findOneAndUpdate.
+// Por eso ciframos aqui tambien.
+usuarioSchema.pre("findOneAndUpdate", async function () {
+	const cambios = this.getUpdate()
+	if (!cambios?.password) return
+	cambios.password = await bcrypt.hash(cambios.password, COSTE_HASH)
+})
 
 usuarioSchema.pre("save", async function () {
 	if (this.isNew || !this.isModified("email")) return
