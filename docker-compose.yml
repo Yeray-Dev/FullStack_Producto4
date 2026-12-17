@@ -28,7 +28,6 @@ services:
       MONGODB_URI: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
       MONGODB_DB: ${MONGODB_DB}
       SESSION_SECRET: ${SESSION_SECRET}
-      JWT_SECRET: ${SESSION_SECRET}
       SSL_KEY_PATH: ${SSL_KEY_PATH:-/app/certs/server.key}
       SSL_CERT_PATH: ${SSL_CERT_PATH:-/app/certs/server.crt}
     ports:
