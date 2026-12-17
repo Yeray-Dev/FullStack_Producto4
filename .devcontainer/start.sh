@@ -3,6 +3,12 @@
 set -e
 cd "$(dirname "$0")/.."   # siempre desde la raíz: index.js busca ./frontend con process.cwd()
 
+# Si ya hay un servidor escuchando en el 4000, no lanzar otro
+if (exec 3<>/dev/tcp/127.0.0.1/4000) 2>/dev/null; then
+  echo "Tándem ya está en marcha en el puerto 4000"
+  exit 0
+fi
+
 : "${P4_MONGODB_URI:?Falta el secreto P4_MONGODB_URI de Codespaces}"
 : "${P4_SESSION_SECRET:?Falta el secreto P4_SESSION_SECRET de Codespaces}"
 
