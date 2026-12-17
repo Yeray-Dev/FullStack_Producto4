@@ -1,0 +1,16 @@
+{
+  "name": "Tandem",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "containerEnv": {
+    "PORT": "4000",
+    "MONGODB_DB": "tandem_p4",
+    "SSL_KEY_PATH": "certs/server.key",
+    "SSL_CERT_PATH": "certs/server.crt"
+  },
+  "postCreateCommand": "cd backend && npm install",
+  "postAttachCommand": "setsid nohup bash .devcontainer/start.sh > /tmp/tandem.log 2>&1 < /dev/null &",
+  "forwardPorts": [4000],
+  "portsAttributes": {
+    "4000": { "label": "Tandem (HTTPS)", "protocol": "https", "onAutoForward": "notify" }
+  }
+}
