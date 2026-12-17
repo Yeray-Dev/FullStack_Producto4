@@ -16,7 +16,7 @@ import { resolvers as usuarioResolvers } from "./usuario/resolvers.js"
 import { inicializarUsuarios } from "./usuario/inicializar.js"
 import { typeDefs as loginTypeDefs } from "./login/typeDefs.js"
 import { resolvers as loginResolvers } from "./login/resolvers.js"
-import { verificarToken } from "./login/service.js"
+import { sesion } from "./login/sesion.js"
 
 await inicializarIntercambios()
 await inicializarUsuarios()
@@ -40,12 +40,7 @@ const baseResolvers = {
 		health: () => "ok"
 	}
 }
-const contexto = async ({ req }) => {
-  const cabecera = req.headers.authorization || ""
-  const token = cabecera.startsWith("Bearer ") ? cabecera.slice(7) : null
-  const usuario = token ? verificarToken(token) : null
-  return { usuario }
-}
+const contexto = async ({ req }) => ({ usuario: req.session.usuario ?? null, req })
 
 const app = express()
 const typeDefs = mergeTypeDefs([baseTypeDefs, intercambioTypeDefs, usuarioTypeDefs, loginTypeDefs])
@@ -61,6 +56,7 @@ const server = new ApolloServer({
 })
 await server.start()
 
+app.use(sesion)
 app.use("/graphql", express.json(), expressMiddleware(server, {context: contexto}))
 app.use(express.static(FRONTENDPATH))
 app.get('/', (req, res) => {
