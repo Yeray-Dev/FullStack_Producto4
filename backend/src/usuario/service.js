@@ -6,10 +6,8 @@
  * 1. "Ayudame a planificar la encriptacion hash de contraseñas en el producto 3 y a documentarlo en jsdoc"
  */
 import mongoose from "mongoose"
-import bcrypt from "bcryptjs"
 import { Usuario } from "./modelo.js"
 
-const COSTE_HASH = 10
 
 const aDominio = (documento) => {
 	if (!documento) return null
@@ -54,11 +52,9 @@ export async function buscarPorEmail(email) {
  * @returns {Promise<Object>} El usuario creado.
  */
 export async function crear(datos) {
-	const password = await bcrypt.hash(datos.password, COSTE_HASH)
-	const usuario = await Usuario.create({ ...datos, password })
+	const usuario = await Usuario.create(datos)
 	return aDominio(usuario.toObject())
 }
-
 /**
  * Modifica solo los campos recibidos de un usuario.
  * Usa save() para que se ejecuten las validaciones y los hooks del modelo.
@@ -72,7 +68,6 @@ export async function actualizar(id, cambios) {
 	if (!usuario) return null
 
 	usuario.set(cambios)
-	if (cambios.password) usuario.password = await bcrypt.hash(cambios.password, COSTE_HASH)
 	await usuario.save()
 	return aDominio(usuario.toObject())
 }
