@@ -42,6 +42,29 @@ export async function buscar(id, usuarioId) {
 }
 
 /**
+ * Devuelve los intercambios publicados con un email, el más reciente primero.
+ * @param {string} email - Email del autor.
+ * @param {string} [usuarioId] - Usuario de la sesión.
+ * @returns {Promise<Object[]>} Lista de intercambios, vacía si no hay ninguno.
+ */
+export async function listarPorEmail(email, usuarioId) {
+	const intercambios = await Intercambio.find({ email }).sort({ fecha: -1 }).populate(AUTOR).lean()
+	return intercambios.map((intercambio) => aDominio(intercambio, usuarioId))
+}
+
+/**
+ * Cuenta los intercambios de cada idioma.
+ * @returns {Promise<{ idioma: string, total: number }[]>} Del idioma con más al que menos.
+ */
+export async function totalesPorIdioma() {
+	const filas = await Intercambio.aggregate([
+		{ $group: { _id: "$idioma", total: { $sum: 1 } } },
+		{ $sort: { total: -1, _id: 1 } }
+	])
+	return filas.map(({ _id, total }) => ({ idioma: _id, total }))
+}
+
+/**
  * Devuelve los intercambios que ha seleccionado un usuario.
  * @param {string} usuarioId - Usuario de la sesión.
  * @returns {Promise<Object[]>} Lista de intercambios, vacía si no hay ninguno.
