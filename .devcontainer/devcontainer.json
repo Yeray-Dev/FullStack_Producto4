@@ -1,6 +1,6 @@
 {
-  "name": "Tandem backend",
+  "name": "Tandem",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
-  "postCreateCommand": "npm install",
+  "postCreateCommand": "cd backend && npm install",
   "forwardPorts": [4000]
 }
