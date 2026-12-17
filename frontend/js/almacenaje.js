@@ -103,7 +103,6 @@ export async function loguearUsuario(email, password) {
 	}
 }
 
-// PENDIENTE DE B: la mutation logout no existe aún en develop. Ajustar a su firma.
 export async function cerrarSesion() {
 	await graphqlRequest(`mutation { logout }`)
 }
@@ -115,6 +114,13 @@ export async function obtenerIntercambios() {
 	const data = await graphqlRequest(`query { intercambios { ${CAMPOS_INTERCAMBIO} } }`)
 
 	return data.intercambios.map(intercambioDesdeServidor)
+}
+
+/** Intercambios del usuario de la sesión (todos si es administrador). */
+export async function obtenerMisIntercambios() {
+	const data = await graphqlRequest(`query { misIntercambios { ${CAMPOS_INTERCAMBIO} } }`)
+
+	return data.misIntercambios.map(intercambioDesdeServidor)
 }
 
 /** Devuelve el intercambio creado (con su id). */
