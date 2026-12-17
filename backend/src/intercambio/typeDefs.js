@@ -10,6 +10,12 @@ export const typeDefs = `#graphql
   enum Nivel { A1 A2 B1 B2 C1 C2 NT }
   enum Modalidad { IN_PERSON ONLINE BOTH }
 
+  "Quien publica el intercambio. Solo los datos que se ven en la tarjeta."
+  type Autor {
+    name: String!
+    faculty: String!
+  }
+
   type Intercambio {
     id: ID!
     titulo: String!
@@ -22,12 +28,22 @@ export const typeDefs = `#graphql
     aCambioDe: Idioma!
     modalidad: Modalidad!
     disponibilidad: String!
+    "true si lo ha seleccionado el usuario de la sesión."
     seleccionado: Boolean!
+    "Null si el usuario ya no existe."
+    autor: Autor
+  }
+
+  "Total de intercambios publicados en un idioma."
+  type IdiomaTotal {
+    idioma: Idioma!
+    total: Int!
   }
 
   input NuevoIntercambio {
     titulo: String!
-    email: String!
+    "Opcional: por defecto, el email del usuario de la sesión. Solo un ADMIN puede indicar otro."
+    email: String
     fecha: String!
     descripcion: String!
     tipo: Tipo!
@@ -47,6 +63,12 @@ export const typeDefs = `#graphql
 
     "Devuelve solo los intercambios marcados como seleccionados."
     intercambiosSeleccionados: [Intercambio!]!
+
+    "Intercambios del usuario de la sesión (todos si es ADMIN)."
+    misIntercambios: [Intercambio!]!
+
+    "Total de intercambios por idioma. Solo ADMIN."
+    intercambiosPorIdioma: [IdiomaTotal!]!
   }
 
   type Mutation {

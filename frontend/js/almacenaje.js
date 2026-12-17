@@ -12,267 +12,159 @@
  * 4. "he borrado la base de datos pero la flag de siembra sigue activada, ¿cómo la reinicio?"
  */
 
-const NOMBRE_BD = "tandem"
-const VERSION_BD = 3
-const TABLA = "intercambios"
-const TABLA_SELECCION = "seleccion"
-const SIEMBRA = "flag-volcado-intercambios"
-const CLAVE_USUARIOS = "usuarios"
-const CLAVE_USUARIO_ACTIVO = "usuarioActivo"
+/**
+ * @file Capa de datos del front (A-06).
+ * Mantiene las funciones públicas del Producto 2, pero ahora todas hablan con
+ * el servidor a través de graphqlRequest. Ya no usa IndexedDB ni WebStorage.
+ * Todas devuelven promesas: quien las llame debe usar await.
+ * La conversión entre los valores del front y los enums de GraphQL vive en
+ * conversion.js; las páginas nunca ven los valores del servidor.
+ */
 
-const exchanges = [
-	{
-		titulo: "Alemán nativo por español, quedamos a charlar",
-		email: "j@uni.es",
-		fecha: "2026-11-06",
-		descripcion: "Soy de Múnich, de Erasmus este curso. Me encantaría quedar para tomar algo y charlar en alemán y español.",
-		tipo: "offer",
-		idioma: "de",
-		nivel: "nt",
-		aCambioDe: "es",
-		modalidad: "in-person",
-		disponibilidad: "Tardes"
-	},
-	{
-		titulo: "Practicar inglés a cambio de catalán",
-		email: "aina@uni.es",
-		fecha: "2026-11-06",
-		descripcion: "Preparo el C1 y necesito soltura hablando. Ofrezco catalán nativo y paciencia infinita.",
-		tipo: "request",
-		idioma: "en",
-		nivel: "B2",
-		aCambioDe: "ca",
-		modalidad: "online",
-		disponibilidad: "Fines de semana"
-	},
-	{
-		titulo: "Francés viendo series o paseando por el Retiro",
-		email: "camille@uni.es",
-		fecha: "2026-11-06",
-		descripcion: "Lyonnaise en Madrid. Podemos ver series en francés y comentarlas, o pasear por el Retiro",
-		tipo: "offer",
-		idioma: "fr",
-		nivel: "nt",
-		aCambioDe: "es",
-		modalidad: "both",
-		disponibilidad: "Mañanas"
-	},
-	{
-		titulo: "Japonés básico: busco conversación con nativos",
-		email: "diego@uni.es",
-		fecha: "2026-11-05",
-		descripcion: "Estudio japonés por mi cuenta y quiero practicar conversación básica con alguien nativo",
-		tipo: "request",
-		idioma: "ja",
-		nivel: "A2",
-		aCambioDe: "es",
-		modalidad: "online",
-		disponibilidad: "Noches"
-	},
-	{
-		titulo: "Italiano en un café semanal",
-		email: "marco@uni.es",
-		fecha: "2026-11-05",
-		descripcion: "Romano, doctorado en Historia. Un café a la semana en la cafetería de la facultad",
-		tipo: "offer",
-		idioma: "it",
-		nivel: "nt",
-		aCambioDe: "en",
-		modalidad: "in-person",
-		disponibilidad: "Mediodía"
-	},
-	{
-		titulo: "Portugués antes de mi viaje a Lisboa",
-		email: "sofia@uni.es",
-		fecha: "2026-11-04",
-		descripcion: "Me voy de intercambio a Lisboa en febrero. Busco a alguien para practicar antes del viaje.",
-		tipo: "request",
-		idioma: "pt",
-		nivel: "B1",
-		aCambioDe: "fr",
-		modalidad: "both",
-		disponibilidad: "Flexible"
-	},
-]
+import { graphqlRequest, ErrorApi } from "./graphql.js"
+import {
+	intercambioAServidor,
+	intercambioDesdeServidor,
+	usuarioAServidor,
+	usuarioDesdeServidor
+} from "./conversion.js"
 
-const users = [
-	{ id: 1, name: "Jonas Keller", email: "j@uni.es", password: "1234", faculty: "Ingeniería Industrial", nativeLanguage: "de", role: "student", createdAt: "2026-09-22" },
-	{ id: 2, name: "Aina Puig", email: "aina@uni.es", password: "1234", faculty: "Filología", nativeLanguage: "ca", role: "student", createdAt: "2026-09-18" },
-	{ id: 3, name: "Camille Durand", email: "camille@uni.es", password: "1234", faculty: "Bellas Artes", nativeLanguage: "fr", role: "student", createdAt: "2026-09-15" },
-	{ id: 4, name: "Diego Ruiz", email: "diego@uni.es", password: "1234", faculty: "Informática", nativeLanguage: "es", role: "admin", createdAt: "2026-09-03" }
-]
+// Campos que se piden al servidor. Se escriben una sola vez y se reutilizan.
+const CAMPOS_USUARIO = `id name email faculty nativeLanguage role createdAt`
+const CAMPOS_INTERCAMBIO = `id titulo email fecha descripcion tipo idioma nivel aCambioDe modalidad disponibilidad seleccionado`
 
-
-export function obtenerUsuarioActivo() {
-	return localStorage.getItem(CLAVE_USUARIO_ACTIVO)
+/** Indica si el error es "no hay sesión / credenciales no válidas" según el contrato. */
+function esNoAutenticado(error) {
+	return error instanceof ErrorApi && error.code === "UNAUTHENTICATED"
 }
 
 
-function guardarUsuarios(lista) {
+/* ---------- Sesión y usuarios ---------- */
+
+/**
+ * Devuelve el email del usuario de la sesión, o null si no hay sesión.
+ * Se mantiene el email (como en el Producto 2) para no cambiar las páginas.
+ */
+export async function obtenerUsuarioActivo() {
 	try {
-		localStorage.setItem(CLAVE_USUARIOS, JSON.stringify(lista))
-	} catch {
-		throw new Error("No se han podido guardar los usuarios en el navegador.")
+		const data = await graphqlRequest(`query { yo { email } }`)
+		return data.yo.email
+	} catch (error) {
+		if (esNoAutenticado(error))
+			return null
+		throw error
 	}
 }
 
-export function obtenerUsuarios() {
-	const texto = localStorage.getItem(CLAVE_USUARIOS)
+export async function obtenerUsuarios() {
+	const data = await graphqlRequest(`query { usuarios { ${CAMPOS_USUARIO} } }`)
 
-	if (texto === null) {
-		guardarUsuarios(users)
-		return structuredClone(users)
-	}
+	return data.usuarios.map(usuarioDesdeServidor)
+}
+
+export async function crearUsuario(datos) {
+	const usuario = usuarioAServidor({ ...datos, email: datos.email.trim().toLowerCase() })
+	const data = await graphqlRequest(
+		`mutation($usuario: NuevoUsuario!) { crearUsuario(usuario: $usuario) { ${CAMPOS_USUARIO} } }`,
+		{ usuario }
+	)
+
+	return usuarioDesdeServidor(data.crearUsuario)
+}
+
+// La regla "no puedes borrar tu propia cuenta" ya no se comprueba aquí:
+// queda en manos del servidor (pendiente de confirmar con B y C).
+export async function borrarUsuario(id) {
+	const data = await graphqlRequest(
+		`mutation($id: ID!) { borrarUsuario(id: $id) { ${CAMPOS_USUARIO} } }`,
+		{ id }
+	)
+
+	return usuarioDesdeServidor(data.borrarUsuario)
+}
+
+/**
+ * Devuelve el usuario si las credenciales son correctas y null si no.
+ * No se pide el token: la sesión viaja en la cookie (B).
+ */
+export async function loguearUsuario(email, password) {
+	const input = { email: email.trim().toLowerCase(), password }
 
 	try {
-		return JSON.parse(texto)
-	} catch {
-		throw new Error("Los usuarios guardados están dañados.")
+		const data = await graphqlRequest(
+			`mutation($input: LoginInput!) { login(input: $input) { usuario { ${CAMPOS_USUARIO} } } }`,
+			{ input }
+		)
+		return usuarioDesdeServidor(data.login.usuario)
+	} catch (error) {
+		if (esNoAutenticado(error))
+			return null
+		throw error
 	}
 }
 
-export function crearUsuario(datos) {
-	const lista = obtenerUsuarios()
-	const email = datos.email.trim().toLowerCase()
-
-	if (lista.some(usuario => usuario.email.toLowerCase() === email))
-		throw new Error("Ya existe un usuario con este email.")
-
-	const hoy = new Date()
-	const mes = String(hoy.getMonth() + 1).padStart(2, "0")
-	const dia = String(hoy.getDate()).padStart(2, "0")
-	const usuario = {
-		...datos,
-		id: Math.max(0, ...lista.map(u => u.id)) + 1,
-		email,
-		createdAt: `${hoy.getFullYear()}-${mes}-${dia}`
-	}
-
-	lista.push(usuario)
-	guardarUsuarios(lista)
-	return usuario
-}
-
-export function borrarUsuario(id) {
-	const lista = obtenerUsuarios()
-	const usuario = lista.find(u => u.id === id)
-
-	if (!usuario)
-		throw new Error("Ese usuario ya no existe.")
-	if (usuario.email === obtenerUsuarioActivo())
-		throw new Error("No puedes eliminar tu propia cuenta mientras tienes la sesión iniciada.")
-
-	guardarUsuarios(lista.filter(u => u.id !== id))
-	return usuario
-}
-
-export function loguearUsuario(email, password) {
-	const correo = email.trim().toLowerCase()
-	const usuario = obtenerUsuarios().find(u => u.email.toLowerCase() === correo && u.password === password)
-
-	if (!usuario)
-		return null
-
-	localStorage.setItem(CLAVE_USUARIO_ACTIVO, usuario.email)
-	return usuario
-}
-
-export function cerrarSesion() {
-	localStorage.removeItem(CLAVE_USUARIO_ACTIVO)
+export async function cerrarSesion() {
+	await graphqlRequest(`mutation { logout }`)
 }
 
 
-
-export function abrirBD() {
-	return new Promise((resolve, reject) => {
-		const peticion = indexedDB.open(NOMBRE_BD, VERSION_BD)
-
-		peticion.onupgradeneeded = (evento) => {
-			const bd = peticion.result
-
-			if (evento.oldVersion < 1) {
-				bd.createObjectStore(TABLA, { keyPath: "id", autoIncrement: true })
-			}
-			if (!bd.objectStoreNames.contains(TABLA_SELECCION)) {
-				bd.createObjectStore(TABLA_SELECCION, { keyPath: "id", autoIncrement: false })
-			}
-		}
-
-		peticion.onsuccess = () => resolve(peticion.result)
-		peticion.onerror = () => reject(peticion.error)
-	})
-}
-
-export async function publicarIntercambio(intercambio) {
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA, "readwrite").objectStore(TABLA).add(intercambio)
-		peticion.onsuccess = () => resolve(peticion.result)
-		peticion.onerror = () => reject(peticion.error)
-	})
-}
+/* ---------- Intercambios ---------- */
 
 export async function obtenerIntercambios() {
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA, "readonly").objectStore(TABLA).getAll()
-		peticion.onsuccess = () => resolve(peticion.result)
-		peticion.onerror = () => reject(peticion.error)
-	})
+	const data = await graphqlRequest(`query { intercambios { ${CAMPOS_INTERCAMBIO} } }`)
+
+	return data.intercambios.map(intercambioDesdeServidor)
+}
+
+/** Intercambios del usuario de la sesión (todos si es administrador). */
+export async function obtenerMisIntercambios() {
+	const data = await graphqlRequest(`query { misIntercambios { ${CAMPOS_INTERCAMBIO} } }`)
+
+	return data.misIntercambios.map(intercambioDesdeServidor)
+}
+
+/** Devuelve el intercambio creado (con su id). */
+export async function publicarIntercambio(intercambio) {
+	const data = await graphqlRequest(
+		`mutation($intercambio: NuevoIntercambio!) { publicarIntercambio(intercambio: $intercambio) { ${CAMPOS_INTERCAMBIO} } }`,
+		{ intercambio: intercambioAServidor(intercambio) }
+	)
+
+	return intercambioDesdeServidor(data.publicarIntercambio)
 }
 
 export async function borrarIntercambio(id) {
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA, "readwrite").objectStore(TABLA).delete(id)
-		peticion.onsuccess = () => resolve()
-		peticion.onerror = () => reject(peticion.error)
-	})
+	await graphqlRequest(
+		`mutation($id: ID!) { borrarIntercambio(id: $id) { id } }`,
+		{ id }
+	)
 }
 
+/** Devuelve solo los ids de los intercambios seleccionados, como antes. */
 export async function obtenerSeleccion() {
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA_SELECCION, "readonly").objectStore(TABLA_SELECCION).getAllKeys()
-		peticion.onsuccess = () => resolve(peticion.result)
-		peticion.onerror = () => reject(peticion.error)
-	})
+	const data = await graphqlRequest(`query { intercambiosSeleccionados { id } }`)
 
+	return data.intercambiosSeleccionados.map(intercambio => intercambio.id)
 }
 
-export async function seleccionarIntercambio(id) { 
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA_SELECCION, "readwrite").objectStore(TABLA_SELECCION).put({ id })
-		peticion.onsuccess = () => resolve(peticion.result)
-		peticion.onerror = () => reject(peticion.error)
-	})
-
+export async function seleccionarIntercambio(id) {
+	await graphqlRequest(
+		`mutation($id: ID!) { seleccionarIntercambio(id: $id) { id } }`,
+		{ id }
+	)
 }
 
 export async function deseleccionarIntercambio(id) {
-	const bd = await abrirBD()
-	return new Promise((resolve, reject) => {
-		const peticion = bd.transaction(TABLA_SELECCION, "readwrite").objectStore(TABLA_SELECCION).delete(id)
-		peticion.onsuccess = () => resolve()
-		peticion.onerror = () => reject(peticion.error)
-	})
-
+	await graphqlRequest(
+		`mutation($id: ID!) { deseleccionarIntercambio(id: $id) { id } }`,
+		{ id }
+	)
 }
 
-export async function sembrarIntercambios() {
-	if (localStorage.getItem(SIEMBRA) !== null)
-		return
-	const bd = await abrirBD()
-	await new Promise((resolve, reject) => {
-		const transaccion = bd.transaction(TABLA, "readwrite")
-		const almacen = transaccion.objectStore(TABLA)
-		for (const elemento of exchanges) {
-			almacen.add(elemento)
-		}
-		transaccion.oncomplete = () => resolve()
-		transaccion.onabort = () => reject(transaccion.error)
-		transaccion.onerror = () => reject(transaccion.error)
-	})
-	localStorage.setItem(SIEMBRA, "true")
-}
+
+/* ---------- Provisional ---------- */
+
+// Ya no hace nada: el servidor siembra los datos (backend/src/*/semilla.js).
+// Se exporta vacía para que dashboard.js e intercambios.js sigan cargando hasta
+// que se quiten sus llamadas; después, borrar esta función.
+export async function sembrarIntercambios() {}

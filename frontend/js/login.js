@@ -37,7 +37,7 @@ function validarCampos(email, password, emailValido){
 	return errores
 }
 
-loginForm.addEventListener("submit", event => {
+loginForm.addEventListener("submit", async event => {
 	event.preventDefault()
 
 	inputEmail.classList.remove("is-invalid")
@@ -56,7 +56,7 @@ loginForm.addEventListener("submit", event => {
 		return
 	}
 	try{
-		const user = loguearUsuario(inputEmail.value, inputPass.value)
+		const user = await loguearUsuario(inputEmail.value, inputPass.value)
 
 		if (user) {
 			window.location.href = "dashboard.html"

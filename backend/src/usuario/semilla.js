@@ -4,7 +4,7 @@
  * Las contraseñas se guardan cifradas, igual que en un alta normal.
  */
 import bcrypt from "bcryptjs"
-import { db } from "../db/connection.js"
+import { Usuario } from "./modelo.js"
 
 const USUARIOS = [
 	{ name: "Jonas Keller", email: "j@uni.es", faculty: "Ingeniería Industrial", nativeLanguage: "de", role: "STUDENT", createdAt: "2026-09-22" },
@@ -22,9 +22,8 @@ const PASSWORD_EJEMPLO = "1234"
  * @returns {Promise<void>}
  */
 export async function sembrarUsuarios() {
-	const coleccion = db.collection("usuarios")
-	if ((await coleccion.countDocuments()) > 0) return
+	if (await Usuario.exists({})) return
 
 	const password = await bcrypt.hash(PASSWORD_EJEMPLO, 10)
-	await coleccion.insertMany(USUARIOS.map(usuario => ({ ...usuario, password })))
+	await Usuario.insertMany(USUARIOS.map(usuario => ({ ...usuario, password })))
 }

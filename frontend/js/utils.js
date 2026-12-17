@@ -3,7 +3,7 @@
  * 1. "¿por qué en usuarios se muestra el usuario activo pero si muevo esas funciones a utils.js dejan de funcionar?"
  */
 
-import { obtenerUsuarioActivo, obtenerUsuarios, cerrarSesion } from "./almacenaje.js"
+import { obtenerUsuarioActivo, cerrarSesion } from "./almacenaje.js"
 
 export function fillSelect(select, options) {
 	for (const arrOption of options) {                     // Por cada dato...
@@ -58,14 +58,13 @@ export function showLoggedUser(users) {
 	return user
 }
 
-export function mostrarUsuarioActivo() {
+export async function mostrarUsuarioActivo() {
 	const nombre = document.querySelector("#usuarioActivo")
 	const iniciales = document.querySelector("#active-user-initials")
 	let usuario = null
 
 	try {
-		const email = (obtenerUsuarioActivo() ?? "").toLowerCase()
-		usuario = obtenerUsuarios().find(u => u.email.toLowerCase() === email) ?? null
+		usuario = await obtenerUsuarioActivo()
 	} catch (error) {
 		console.error(error)
 	}
@@ -76,7 +75,16 @@ export function mostrarUsuarioActivo() {
 }
 
 export function configurarCierreSesion() {
-	document.querySelector("#logout-link").addEventListener("click", () => {
-		cerrarSesion()
+	document.querySelector("#logout-link").addEventListener("click", async event => {
+		// El enlace navega al hacer clic: se frena para que la petición de logout termine
+		event.preventDefault()
+		const destino = event.currentTarget.href // currentTarget deja de existir tras el await
+
+		try {
+			await cerrarSesion()
+		} catch (error) {
+			console.error(error) // se navega igualmente (pendiente de B: logout aún no existe)
+		}
+		window.location.href = destino
 	})
 }
