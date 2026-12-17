@@ -81,12 +81,13 @@
   - Nueva query `misIntercambios`: los del usuario de la sesión, o todos si es admin
 
 ## D — Socket.io (Laura)
-- Recibe el servidor así: <función/export y archivo>
+- Recibe el servidor así: `backend/src/socket.js` exporta `montarSocket(httpsServer, sesion)` (lo llama `index.js` antes de `listen`, con la `sesion` de `login/sesion.js`) y `emitir(evento, datos)`. `index.js` exporta también `app` y `httpsServer`
+- Solo conectan usuarios con sesión (se reutiliza la cookie); si no, `connect_error` con `UNAUTHENTICATED`
 - Eventos:
 
 | Evento | Quién emite | Datos |
 |---|---|---|
-| <nombre> | <cliente/servidor> | <payload> |
+| `intercambio:nuevo` | servidor (al publicar un intercambio) | `{ id, titulo, idioma, tipo }` |
 
 ## Común
 - Variables de entorno: PORT, MONGO_URI, SESSION_SECRET, SSL_KEY_PATH, SSL_CERT_PATH
