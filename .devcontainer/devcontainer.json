@@ -8,7 +8,7 @@
     "SSL_CERT_PATH": "certs/server.crt"
   },
   "postCreateCommand": "cd backend && npm install",
-  "postStartCommand": "nohup bash .devcontainer/start.sh > /tmp/tandem.log 2>&1 &",
+  "postStartCommand": "setsid nohup bash .devcontainer/start.sh > /tmp/tandem.log 2>&1 < /dev/null &",
   "forwardPorts": [4000],
   "portsAttributes": {
     "4000": { "label": "Tandem (HTTPS)", "protocol": "https", "onAutoForward": "notify" }
