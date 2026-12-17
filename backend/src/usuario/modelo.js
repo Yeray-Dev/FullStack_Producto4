@@ -58,14 +58,12 @@ usuarioSchema.index({ createdAt: -1 })
 usuarioSchema.plugin(auditoria)
 
 // Cifra la contraseña antes de guardar.
-// Solo lo hace si es nueva o si ha cambiado.
 usuarioSchema.pre("save", async function () {
 	if (!this.isModified("password")) return
 	this.password = await bcrypt.hash(this.password, COSTE_HASH)
 })
 
-// save() no se ejecuta si se actualiza con findOneAndUpdate.
-// Por eso ciframos aqui tambien.
+// Cifra la contraseña al actualizar con findOneAndUpdate.
 usuarioSchema.pre("findOneAndUpdate", async function () {
 	const cambios = this.getUpdate()
 	if (!cambios?.password) return

@@ -1,6 +1,5 @@
 /**
  * @file Configura la sesion del servidor.
- * La cookie solo lleva un identificador. Los datos se guardan en Mongo.
  */
 
 import session from "express-session"
@@ -15,12 +14,11 @@ export const sesion = session({
 	secret: process.env.SESSION_SECRET,
 	resave: false,
 	saveUninitialized: false,
-		store: MongoStore.create({
+	store: MongoStore.create({
 		client: mongoose.connection.getClient(),
 		dbName: process.env.MONGODB_DB || "tandem",
 		collectionName: "sesiones"
 	}),
-	
 	cookie: {
 		httpOnly: true,
 		sameSite: "lax",

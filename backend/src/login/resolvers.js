@@ -1,18 +1,18 @@
 /**
  * @file Resolvers del login.
- * Comprueban las credenciales y manejan la sesion del servidor.
  */
 import { GraphQLError } from "graphql"
 import { autenticar } from "./service.js"
+import { exigirUsuario } from "./autorizacion.js"
 import { buscar } from "../usuario/service.js"
 
+// Error que se lanza cuando el email o la contraseña no son correctos.
 const credencialesInvalidas = () =>
 	new GraphQLError("Email o contraseña incorrectos.", {
-		extensions: { code: "CREDENCIALES_INVALIDAS", http: { status: 401 } }
+		extensions: { code: "UNAUTHENTICATED", http: { status: 401 } }
 	})
 
-// Abre la sesion y espera a que quede guardada.
-// Primero cambia el identificador, por seguridad.
+// Abre la sesion del usuario y espera a que quede guardada.
 const abrirSesion = (req, usuario) =>
 	new Promise((resolve, reject) => {
 		req.session.regenerate((error) => {
@@ -20,8 +20,6 @@ const abrirSesion = (req, usuario) =>
 			req.session.usuario = { id: usuario.id, role: usuario.role, email: usuario.email }
 			req.session.save((error) => (error ? reject(error) : resolve()))
 		})
-
-    
 	})
 
 export const resolvers = {
@@ -30,7 +28,7 @@ export const resolvers = {
 			const usuario = await autenticar(input.email, input.password)
 			if (!usuario) throw credencialesInvalidas()
 			await abrirSesion(contexto.req, usuario)
-			return usuario
+			return { usuario }
 		},
 
 		logout: (_padre, _args, contexto) =>
@@ -40,7 +38,6 @@ export const resolvers = {
 	},
 
 	Query: {
-		yo: (_padre, _args, contexto) =>
-			contexto.usuario ? buscar(contexto.usuario.id) : null
+		yo: (_padre, _args, contexto) => buscar(exigirUsuario(contexto).id)
 	}
 }

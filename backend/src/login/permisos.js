@@ -1,10 +1,7 @@
 /**
  * @file Tabla de permisos: que puede hacer cada rol.
- * Los resolvers no miran el rol, preguntan a puede().
  */
 
-// Cada rol tiene su lista de permisos.
-// El sufijo dice sobre que puede actuar: lo suyo o todo.
 const PERMISOS = {
 	STUDENT: [
 		"intercambio:listar",
@@ -31,7 +28,6 @@ const PERMISOS = {
 }
 
 // Dice si el recurso es del usuario.
-// Los intercambios se reconocen por email y los usuarios por id.
 function esSuyo(usuario, accion, recurso) {
 	if (!recurso) return false
 	const [tipo] = accion.split(":")

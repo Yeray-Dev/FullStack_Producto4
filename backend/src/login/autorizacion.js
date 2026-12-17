@@ -1,6 +1,5 @@
 /**
  * @file Comprobaciones de acceso para los resolvers.
- * Lanzan un error de GraphQL cuando no se cumplen.
  */
 import { GraphQLError } from "graphql"
 import { puede } from "./permisos.js"

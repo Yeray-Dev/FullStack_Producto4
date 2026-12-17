@@ -33,10 +33,39 @@
 - **obtenerUsuarioActivo()** saldrá de la sesión (por ejemplo, una query `me`), no del almacenamiento local.
 
 ## B — Sesión y roles (Uri)
-- Login/logout: <mutation o ruta REST>
-- En la sesión se guarda: <userId, rol…>
-- Roles: <lista>
-- Error sin sesión: `UNAUTHENTICATED` · sin permiso: `FORBIDDEN`
+- Login: `login(input: { email, password })` → devuelve `Usuario`. Credenciales malas → `CREDENCIALES_INVALIDAS` (401)
+- Logout: `logout` → `Boolean`. Siempre `true`, aunque no hubiera sesión
+- Usuario activo: `yo` → `Usuario` o `null`. Nulable a propósito: no tener sesión no es un error. De aquí sale `obtenerUsuarioActivo()`
+- Todo por GraphQL, no hay rutas REST
+- Sesión en el servidor con `express-session` y store en Mongo (`connect-mongo`), colección `sesiones`
+- Sin tokens ni `Authorization`: el JWT se ha quitado del proyecto
+- Cookie `tandem.sid` → `httpOnly`, `sameSite=lax`, `secure` solo en producción, caduca a las 2 h
+- El id de sesión se regenera al entrar, contra session fixation
+- En la sesión se guarda: `{ id, role, email }`. El email hace falta porque el dueño de un intercambio se identifica por email, no por id
+- En el contexto: `contexto.usuario = { id, role, email }`, o `null` sin sesión. En castellano como el resto del código, no `context.user`
+- Para D: la sesión está exportada en `backend/src/login/sesion.js` como `sesion`, lista para el socket
+- Roles: `STUDENT` y `ADMIN`
+- Helpers en `login/autorizacion.js`:
+  - `exigirUsuario(contexto)` → `UNAUTHENTICATED` (401)
+  - `exigirPermiso(contexto, accion, recurso)` → `FORBIDDEN` (403)
+  - `exigirAdmin(contexto)` → se mantiene por compatibilidad, pero mejor el anterior
+- La política está en `login/permisos.js`. Los resolvers no miran el rol, preguntan
+- Para las acciones de alcance "el suyo": buscar el recurso primero y pasárselo al helper
+
+| Acción | STUDENT | ADMIN |
+|---|---|---|
+| `intercambio:listar` | sí | sí |
+| `intercambio:crear` | sí | sí |
+| `intercambio:seleccionar` | sí | sí |
+| `intercambio:editar` | el suyo | todos |
+| `intercambio:borrar` | el suyo | todos |
+| `usuario:listar` | — | sí |
+| `usuario:crear` | — | sí |
+| `usuario:ver` | el suyo | todos |
+| `usuario:editar` | el suyo | todos |
+| `usuario:borrar` | — | sí |
+| `estadisticas:ver` | — | sí |
+
 
 ## C — Mongoose (Marc)
 - IDs al front: `id` en texto (ObjectId de Mongo), nunca `_id`. El front no puede usar `Number(id)`: daría `NaN`
