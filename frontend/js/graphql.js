@@ -9,7 +9,7 @@ export class ErrorApi extends Error {
 
 
 
-export async function graphqlRequest(query, variables) {
+async function enviar(query, variables) {
 	let respuesta
 	let cuerpo
 
@@ -56,3 +56,53 @@ export async function graphqlRequest(query, variables) {
 	return cuerpo.data
 }
 
+
+/* ---------- Caché en memoria y deduplicación (A-07) ---------- */
+
+const VIDA_CACHE_MS = 60_000
+// clave (query + variables) -> { promesa, caduca }. Se guarda la PROMESA, no el dato:
+// así dos lecturas idénticas simultáneas comparten la misma petición en vuelo.
+const cache = new Map()
+
+const esMutation = (query) => /^\s*mutation\b/.test(query)
+
+/** Vacía la caché. Se llama sola tras cada mutation y cuando el servidor avisa de cambios. */
+export function invalidarCache() {
+	cache.clear()
+}
+
+/**
+ * Envía una query o mutation a /graphql.
+ * - Lecturas: se guardan 60 s y las idénticas simultáneas reutilizan la misma petición.
+ * - Mutations: nunca se cachean y vacían la caché (antes y después de enviarse).
+ * - Los errores no se cachean.
+ * @param {string} query - Documento GraphQL.
+ * @param {Object} [variables] - Variables de la operación.
+ * @returns {Promise<Object>} El campo `data` de la respuesta.
+ * @throws {ErrorApi} Si falla la red, hay timeout o el servidor devuelve errores.
+ */
+export async function graphqlRequest(query, variables) {
+	if (esMutation(query)) {
+		invalidarCache()
+		try {
+			return await enviar(query, variables)
+		} finally {
+			invalidarCache()
+		}
+	}
+
+	const clave = query + JSON.stringify(variables ?? null)
+	const guardada = cache.get(clave)
+	if (guardada && guardada.caduca > Date.now())
+		return structuredClone(await guardada.promesa)
+
+	const promesa = enviar(query, variables)
+	cache.set(clave, { promesa, caduca: Date.now() + VIDA_CACHE_MS })
+	try {
+		return structuredClone(await promesa)
+	} catch (error) {
+		if (cache.get(clave)?.promesa === promesa)
+			cache.delete(clave)
+		throw error
+	}
+}
