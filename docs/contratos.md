@@ -33,9 +33,9 @@
 - **obtenerUsuarioActivo()** saldrá de la sesión (por ejemplo, una query `me`), no del almacenamiento local.
 
 ## B — Sesión y roles (Uri)
-- Login: `login(input: { email, password })` → devuelve `Usuario`. Credenciales malas → `CREDENCIALES_INVALIDAS` (401)
+- Login: `login(input: { email, password })` → devuelve `AuthPayload` con el usuario dentro. Credenciales malas → `UNAUTHENTICATED` (401)
 - Logout: `logout` → `Boolean`. Siempre `true`, aunque no hubiera sesión
-- Usuario activo: `yo` → `Usuario` o `null`. Nulable a propósito: no tener sesión no es un error. De aquí sale `obtenerUsuarioActivo()`
+- Usuario activo: `yo` → `Usuario`. Lanza `UNAUTHENTICATED` si no hay sesión, y el cliente de A lo aprovecha para redirigir al login. De aquí sale `obtenerUsuarioActivo()`
 - Todo por GraphQL, no hay rutas REST
 - Sesión en el servidor con `express-session` y store en Mongo (`connect-mongo`), colección `sesiones`
 - Sin tokens ni `Authorization`: el JWT se ha quitado del proyecto
