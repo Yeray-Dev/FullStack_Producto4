@@ -34,9 +34,16 @@ export const typeDefs = `#graphql
     autor: Autor
   }
 
+  "Total de intercambios publicados en un idioma."
+  type IdiomaTotal {
+    idioma: Idioma!
+    total: Int!
+  }
+
   input NuevoIntercambio {
     titulo: String!
-    email: String!
+    "Opcional: por defecto, el email del usuario de la sesión. Solo un ADMIN puede indicar otro."
+    email: String
     fecha: String!
     descripcion: String!
     tipo: Tipo!
@@ -56,6 +63,12 @@ export const typeDefs = `#graphql
 
     "Devuelve solo los intercambios marcados como seleccionados."
     intercambiosSeleccionados: [Intercambio!]!
+
+    "Intercambios del usuario de la sesión (todos si es ADMIN)."
+    misIntercambios: [Intercambio!]!
+
+    "Total de intercambios por idioma. Solo ADMIN."
+    intercambiosPorIdioma: [IdiomaTotal!]!
   }
 
   type Mutation {

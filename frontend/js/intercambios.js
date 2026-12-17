@@ -102,7 +102,7 @@ function dibujarGrafico(lista) {
 async function consultarIntercambios() {
 	try {
 		await almacenaje.sembrarIntercambios()
-		const lista = await almacenaje.obtenerIntercambios()
+		const lista = await almacenaje.obtenerMisIntercambios()
 		listarIntercambios(lista)
 		dibujarGrafico(lista)
 	} catch (error) {

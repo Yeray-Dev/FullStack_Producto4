@@ -5,6 +5,7 @@
  */
 import { GraphQLError } from "graphql"
 import * as service from "./service.js"
+import { exigirUsuario, exigirPermiso } from "../login/autorizacion.js"
 import { validarUsuario } from "./validacion.js"
 
 const noEncontrado = (id) =>
@@ -39,19 +40,28 @@ const conEmailUnico = async (guardado, email) => {
 
 export const resolvers = {
 	Query: {
-		usuarios: () => service.listar(),
-		usuario: (_padre, { id }) => service.buscar(id)
+		// Cualquier usuario con sesión puede listar: el dashboard necesita los nombres de los autores.
+		usuarios: (_padre, _args, contexto) => {
+			exigirUsuario(contexto)
+			return service.listar()
+		},
+		usuario: (_padre, { id }, contexto) => {
+			exigirUsuario(contexto)
+			return service.buscar(id)
+		}
 	},
 
 	Mutation: {
-		crearUsuario: async (_padre, { usuario }) => {
+		crearUsuario: async (_padre, { usuario }, contexto) => {
+			exigirPermiso(contexto, "usuario:crear")
 			const errores = validarUsuario(usuario)
 			if (errores.length) throw datosInvalidos(errores)
 			if (await service.buscarPorEmail(usuario.email)) throw emailRepetido(usuario.email)
 			return conEmailUnico(service.crear(usuario), usuario.email)
 		},
 
-		actualizarUsuario: async (_padre, { id, cambios }) => {
+		actualizarUsuario: async (_padre, { id, cambios }, contexto) => {
+			exigirPermiso(contexto, "usuario:editar", { id })
 			const errores = validarUsuario(cambios, false)
 			if (errores.length) throw datosInvalidos(errores)
 			if (cambios.email) {
@@ -63,7 +73,9 @@ export const resolvers = {
 			return actualizado
 		},
 
-		borrarUsuario: async (_padre, { id }) => {
+		borrarUsuario: async (_padre, { id }, contexto) => {
+			const admin = exigirPermiso(contexto, "usuario:borrar")
+			if (String(admin.id) === String(id)) throw new GraphQLError("No puedes borrar tu propia cuenta.", { extensions: { code: "FORBIDDEN", http: { status: 403 } } })
 			const borrado = await service.borrar(id)
 			if (!borrado) throw noEncontrado(id)
 			return borrado

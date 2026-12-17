@@ -8,6 +8,7 @@
 
 import { languages, level, modality, type } from "./constantes.js"
 import { fillSelect, getLabel, mostrarUsuarioActivo, configurarCierreSesion  } from "./utils.js"
+import { escucharIntercambiosNuevos } from "./tiempo-real.js"
 import { sembrarIntercambios, obtenerIntercambios, obtenerUsuarios, obtenerSeleccion, seleccionarIntercambio, deseleccionarIntercambio } from "./almacenaje.js"
 
 const mensajeError = document.querySelector("#mensaje-error")
@@ -153,3 +154,14 @@ for (const zone of [cardList, cardListFav]){
 			mostrarError("No se pudo guardar la selección.")  // NUEVO
 		}	})
 }
+
+// Socket.io: aviso cuando otro usuario publica un intercambio (D). "Actualizar" vuelve a pedir la lista.
+escucharIntercambiosNuevos(document.querySelector("main"), async () => {
+	try {
+		intercambios = await obtenerIntercambios()
+		filterExchanges()
+	} catch (error) {
+		console.error(error)
+		mostrarError("No se pudo actualizar la lista.")
+	}
+})

@@ -6,7 +6,8 @@
 	"type": "module",
 	"scripts": {
 		"start": "node src/index.js",
-		"dev": "node --watch src/index.js"
+		"dev": "node --watch src/index.js",
+		"test": "node --test --test-force-exit --experimental-test-module-mocks test/*.test.js"
 	},
 	"repository": {
 		"type": "git",
@@ -29,6 +30,10 @@
 		"express-session": "^1.19.0",
 		"graphql": "^16.15.0",
 		"mongodb": "^7.9.1",
-		"mongoose": "^9.13.4"
+		"mongoose": "^9.13.4",
+		"socket.io": "^4.8.4"
+	},
+	"devDependencies": {
+		"socket.io-client": "^4.8.4"
 	}
 }

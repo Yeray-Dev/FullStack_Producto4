@@ -24,5 +24,4 @@ fi
 
 export MONGODB_URI="$P4_MONGODB_URI"
 export SESSION_SECRET="$P4_SESSION_SECRET"
-export JWT_SECRET="$SESSION_SECRET"   # alias temporal, como en docker-compose.yml
 exec node backend/src/index.js
