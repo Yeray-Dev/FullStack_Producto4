@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Yeray
+ * 1. "¿Cómo mapeo los valores del front ('in-person') a los enums de GraphQL (IN_PERSON) sin duplicar tablas?"
+ * 2. "¿Cómo invierto un objeto de equivalencias para convertir en los dos sentidos sin escribirlo dos veces?"
+ */
 const IDIOMA = {
 	"de" : "DE",
 	"ca" : "CA",

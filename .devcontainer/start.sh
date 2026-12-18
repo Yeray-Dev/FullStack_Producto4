@@ -1,3 +1,6 @@
+# Prompts (IA: Claude, Anthropic) Yeray
+# 1. "¿Cómo arranca Codespaces el servidor al conectar y cómo paso secretos sin escribirlos en el repo?"
+# 2. "¿Cómo uso MongoDB Atlas desde Codespaces si las IP cambian?"
 #!/usr/bin/env bash
 # Arranque de Tándem en Codespaces: genera certificados si faltan y lanza el servidor.
 set -e

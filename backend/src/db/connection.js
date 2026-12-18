@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cómo conecto Mongoose con opciones de conexión y gestiono los eventos de conexión y desconexión?"
+ */
 /**
  * @file Conexión única a MongoDB con Mongoose.
  */

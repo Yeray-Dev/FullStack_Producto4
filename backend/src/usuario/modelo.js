@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cómo defino un esquema de Mongoose con validaciones, enum de rol y un índice único por email?"
+ * 2. "¿Cómo uso un hook pre('save') para cifrar la contraseña con bcrypt solo cuando cambia?"
+ */
 import mongoose from "mongoose"
 import { Intercambio } from "../intercambio/modelo.js"
 import { auditoria } from "../plugins/auditoria.js"

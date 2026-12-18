@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Yeray
+ * 1. "¿Cómo aviso con un mensaje claro y el comando de openssl si faltan los certificados al arrancar el servidor?"
+ */
 /**
  * @file Carga los certificados HTTPS antes de conectar con nada más.
  * Si faltan, termina con un mensaje que explica cómo generarlos.

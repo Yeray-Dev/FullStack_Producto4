@@ -1,4 +1,9 @@
-import { CERTIFICADOS } from "./certificados.js"   // primero: si faltan, falla antes de conectar
+/*
+ * Prompts (IA: Claude, Anthropic) Yeray
+ * 1. "¿Cómo monto Express y Apollo Server sobre https.createServer con un certificado autofirmado?"
+ * 2. "¿Cómo sirvo el frontend estático desde Express y exporto app y httpsServer para que otros módulos monten Socket.io?"
+ */
+import { CERTIFICADOS } from "./certificados.js"   
 import express from "express"
 import { ApolloServer } from "@apollo/server"
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer"

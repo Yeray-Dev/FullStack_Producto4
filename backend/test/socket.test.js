@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Laura 
+ * 1. "¿Cómo pruebo eventos de Socket.io por sala y el rechazo sin sesión con node:test y sin base de datos real?"
+ */
 /**
  * @file Pruebas de Socket.io (parte D): salas, eventos tras mutations y corte de sesión.
  * No necesita MongoDB: sesión en memoria y services sustituidos.

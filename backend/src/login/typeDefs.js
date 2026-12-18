@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo defino en el esquema GraphQL la mutation login y la query yo para obtener el usuario de la sesión?"
+ */
 /**
 @file Esquema del apartado login
 **/

@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cómo inserto datos de ejemplo solo si la colección está vacía y, en usuarios, con la contraseña cifrada?"
+ */
 /**
  * @file Datos iniciales de usuarios, portados del Producto 2.
  * Solo se insertan si la colección está vacía.

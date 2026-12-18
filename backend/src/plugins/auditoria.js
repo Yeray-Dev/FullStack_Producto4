@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cómo escribo un plugin de Mongoose reutilizable que registre las operaciones con hooks pre y post?"
+ */
 import mongoose from "mongoose"
 
 const DIAS_90 = 60 * 60 * 24 * 90

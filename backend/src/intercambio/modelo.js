@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cómo diseño un esquema de Mongoose con referencia al autor, una lista de usuarios que seleccionan y los índices adecuados para mis consultas?"
+ */
 import mongoose from "mongoose"
 import { auditoria } from "../plugins/auditoria.js"
 

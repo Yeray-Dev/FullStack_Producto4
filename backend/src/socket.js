@@ -1,4 +1,9 @@
-
+/*
+ * Prompts (IA: Claude, Anthropic) Laura 
+ * 1. "¿Cómo comparto la sesión de express-session con el handshake de Socket.io para rechazar conexiones sin sesión?"
+ * 2. "¿Cómo organizo salas por usuario y por rol para no emitir los eventos a todos?"
+ * 3. "¿Cómo emito eventos desde los resolvers sin acoplar los módulos a index.js?"
+ */
 import { Server } from "socket.io"
 
 const COMPROBAR_SESION_MS = 30_000
