@@ -81,13 +81,22 @@
   - Nueva query `misIntercambios`: los del usuario de la sesión, o todos si es admin
 
 ## D — Socket.io (Laura)
-- Recibe el servidor así: `backend/src/socket.js` exporta `montarSocket(httpsServer, sesion)` (lo llama `index.js` antes de `listen`, con la `sesion` de `login/sesion.js`) y `emitir(evento, datos)`. `index.js` exporta también `app` y `httpsServer`
+- Recibe el servidor así: `backend/src/socket.js` exporta `montarSocket(httpsServer, sesion, opciones?)` (lo llama `index.js` antes de `listen`, con la `sesion` de `login/sesion.js`) y `emitir(evento, datos, sala?)`. También `salaUsuario(id)`. `index.js` exporta `app` y `httpsServer`
 - Solo conectan usuarios con sesión (se reutiliza la cookie); si no, `connect_error` con `UNAUTHENTICATED`
-- Eventos:
+- Al conectar, el socket entra en la sala `user:<id>` y, si es ADMIN, en `admin`, y recibe `conectado { id, role }`
+- El servidor revisa la sesión de cada socket cada 30 s: si se cerró (logout) o caducó, lo corta (`disconnect`, motivo `io server disconnect`). No hace falta tocar `login/`
+- `emitir(evento, datos)` va a todos; `emitir(evento, datos, sala)` solo a esa sala. Sin Socket.io montado (pruebas) no hace nada
+- `por` es el id del usuario que hizo el cambio; el cliente lo usa para no avisarle de lo suyo
+- Eventos (los datos son mínimos: el cliente vuelve a pedir lo que necesite):
 
-| Evento | Quién emite | Datos |
-|---|---|---|
-| `intercambio:nuevo` | servidor (al publicar un intercambio) | `{ id, titulo, idioma, tipo }` |
+| Evento | Quién emite | A quién | Datos |
+|---|---|---|---|
+| `conectado` | servidor, al conectar | ese socket | `{ id, role }` |
+| `intercambio:nuevo` | `publicarIntercambio` | todos | `{ id, titulo, idioma, tipo, por }` |
+| `intercambio:borrado` | `borrarIntercambio` | todos | `{ id, por }` |
+| `intercambio:seleccionado` | `seleccionarIntercambio` y `deseleccionarIntercambio` | `user:<id>` (pestañas del mismo usuario) | `{ id, seleccionado, por }` |
+
+- Cliente: `frontend/js/tiempo-real.js` exporta `iniciarTiempoReal({ alCambio })`. Cada evento vacía la caché (`invalidarCache`) y llama a `alCambio(evento, datos, yo)`. Se llama también con `"reconectado"` al volver la conexión
 
 ## Común
 - Variables de entorno: PORT, MONGO_URI, SESSION_SECRET, SSL_KEY_PATH, SSL_CERT_PATH
