@@ -9,6 +9,7 @@ import * as almacenaje from "./almacenaje.js"
 import { formatDate, fillSelect } from "./utils.js"
 import { languages, level, modality } from "./constantes.js"
 import { mostrarUsuarioActivo, configurarCierreSesion } from "./utils.js"
+import { iniciarTiempoReal } from "./tiempo-real.js"
 
 const formulario = document.querySelector("#exchange-form")
 const cuerpoTabla = document.querySelector("#exchange-table")
@@ -199,3 +200,14 @@ window.addEventListener("resize", () => dibujarGrafico(ultimaLista))
 mostrarUsuarioActivo()
 configurarCierreSesion()
 consultarIntercambios()
+
+// Tiempo real (D): solo se vuelve a pedir la lista si el cambio puede afectarla
+// (admin lo ve todo; un estudiante, solo lo suyo o lo que ya tiene en la tabla).
+iniciarTiempoReal({
+	alCambio: async (evento, datos, yo) => {
+		if (evento === "intercambio:seleccionado") return
+		const meAfecta = evento === "reconectado" || yo?.role === "ADMIN" ||
+			datos.por === yo?.id || ultimaLista.some((i) => i.id === datos.id)
+		if (meAfecta) await consultarIntercambios()
+	}
+})
