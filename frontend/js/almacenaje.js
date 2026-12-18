@@ -42,13 +42,12 @@ function esNoAutenticado(error) {
 /* ---------- Sesión y usuarios ---------- */
 
 /**
- * Devuelve el email del usuario de la sesión, o null si no hay sesión.
- * Se mantiene el email (como en el Producto 2) para no cambiar las páginas.
+ * Devuelve el usuario de la sesión, o null si no hay sesión.
  */
 export async function obtenerUsuarioActivo() {
 	try {
-		const data = await graphqlRequest(`query { yo { email } }`)
-		return data.yo.email
+		const data = await graphqlRequest(`query { yo { ${CAMPOS_USUARIO} } }`)
+		return usuarioDesdeServidor(data.yo)
 	} catch (error) {
 		if (esNoAutenticado(error))
 			return null
