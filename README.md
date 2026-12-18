@@ -15,7 +15,7 @@ Hay dos formas. La más rápida es el Codespace ya desplegado (no hay que instal
 
 ### Opción 1: Codespace (nube)
 
-1. Abre el enlace de la entrega: **`<URL del puerto 4000>/src/login.html`** (está en el documento de la entrega).
+1. Abre el enlace de la entrega: **`https://turbo-space-xylophone-974jjpxx79c7gqv-4000.app.github.dev/src/login.html`** (está en el documento de la entrega).
 2. La primera vez GitHub puede mostrar un aviso con un botón **Continue**: púlsalo.
 3. Entra con un usuario de prueba (ver más abajo).
 

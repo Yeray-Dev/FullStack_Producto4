@@ -11,15 +11,15 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/Yeray-Dev/FullStack_Producto3.git"
+		"url": "git+https://github.com/Yeray-Dev/FullStack_Producto4.git"
 	},
 	"keywords": [],
 	"author": "",
 	"license": "ISC",
 	"bugs": {
-		"url": "https://github.com/Yeray-Dev/FullStack_Producto3/issues"
+		"url": "https://github.com/Yeray-Dev/FullStack_Producto4/issues"
 	},
-	"homepage": "https://github.com/Yeray-Dev/FullStack_Producto3#readme",
+	"homepage": "https://github.com/Yeray-Dev/FullStack_Producto4#readme",
 	"dependencies": {
 		"@apollo/server": "^5.5.2",
 		"@as-integrations/express5": "^1.1.2",
