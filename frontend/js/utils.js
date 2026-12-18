@@ -58,6 +58,17 @@ export function showLoggedUser(users) {
 	return user
 }
 
+// Esconde las opciones de admin si el usuario no lo es.
+function aplicarRol(usuario) {
+	const esAdmin = usuario?.role === "admin"
+
+	for (const enlace of document.querySelectorAll('a[href="usuarios.html"]'))
+		enlace.closest("li")?.classList.toggle("d-none", !esAdmin)
+
+	if (!esAdmin && window.location.pathname.endsWith("usuarios.html"))
+		window.location.href = "dashboard.html"
+}
+
 export async function mostrarUsuarioActivo() {
 	const nombre = document.querySelector("#usuarioActivo")
 	const iniciales = document.querySelector("#active-user-initials")
@@ -71,6 +82,7 @@ export async function mostrarUsuarioActivo() {
 
 	nombre.textContent = usuario ? usuario.name : "-no login-"
 	iniciales.textContent = usuario ? getInitials(usuario.name) : "?"
+	aplicarRol(usuario)
 	return usuario
 }
 
