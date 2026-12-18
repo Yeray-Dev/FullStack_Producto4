@@ -8,7 +8,7 @@
 
 import { languages, level, modality, type } from "./constantes.js"
 import { fillSelect, getLabel, mostrarUsuarioActivo, configurarCierreSesion  } from "./utils.js"
-import { escucharIntercambiosNuevos } from "./tiempo-real.js"
+import { iniciarTiempoReal } from "./tiempo-real.js"
 import { sembrarIntercambios, obtenerIntercambios, obtenerUsuarios, obtenerSeleccion, seleccionarIntercambio, deseleccionarIntercambio } from "./almacenaje.js"
 
 const mensajeError = document.querySelector("#mensaje-error")
@@ -155,13 +155,30 @@ for (const zone of [cardList, cardListFav]){
 		}	})
 }
 
-// Socket.io: aviso cuando otro usuario publica un intercambio (D). "Actualizar" vuelve a pedir la lista.
-escucharIntercambiosNuevos(document.querySelector("main"), async () => {
-	try {
-		intercambios = await obtenerIntercambios()
-		filterExchanges()
-	} catch (error) {
-		console.error(error)
-		mostrarError("No se pudo actualizar la lista.")
+// Tiempo real (D): tiempo-real.js ya ha vaciado la caché del cliente; aquí solo se actualiza la vista.
+// La selección es por usuario: se aplica en local, sin pedir nada al servidor.
+iniciarTiempoReal({
+	alCambio: async (evento, datos) => {
+		if (evento === "intercambio:seleccionado") {
+			if (datos.seleccionado) selected.add(datos.id)
+			else selected.delete(datos.id)
+			filterExchanges()
+			return
+		}
+		try {
+			intercambios = await obtenerIntercambios()
+			if (evento === "reconectado") {
+				selected.clear()
+				for (const id of await obtenerSeleccion()) selected.add(id)
+			}
+			// Un intercambio borrado ya no puede seguir en favoritos.
+			for (const id of selected)
+				if (!intercambios.some((i) => i.id === id)) selected.delete(id)
+			mostrarError("")
+			filterExchanges()
+		} catch (error) {
+			console.error(error)
+			mostrarError("No se pudo actualizar la lista.")
+		}
 	}
 })

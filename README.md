@@ -127,7 +127,7 @@ Reglas: un estudiante ve en *Intercambios* solo los suyos y solo borra los suyos
 
 ### Tiempo real (Socket.io)
 
-Socket.io comparte el servidor HTTPS y la cookie de sesión: sin sesión, la conexión se rechaza. Cuando alguien publica un intercambio, el servidor emite `intercambio:nuevo` y el dashboard de los demás usuarios muestra un aviso con un botón *Actualizar*. Código: `backend/src/socket.js` y `frontend/js/tiempo-real.js`.
+Socket.io comparte el servidor HTTPS y la cookie de sesión: sin sesión, la conexión se rechaza (`UNAUTHENTICATED`). Al conectar, el socket entra en las salas `user:<id>` (y `admin` si es ADMIN) y recibe `conectado { id, role }`. Eventos: `intercambio:nuevo` y `intercambio:borrado` (a todos) e `intercambio:seleccionado` (solo a las pestañas del propio usuario). El cliente (`frontend/js/tiempo-real.js`) vacía la caché de lecturas, muestra un aviso de Bootstrap y la página recarga su vista. Si se pierde la conexión, reintenta solo y al volver recarga los datos. El servidor revisa la sesión de cada socket cada 30 s y lo corta si se cerró la sesión o caducó. Código: `backend/src/socket.js` y `frontend/js/tiempo-real.js`. Pruebas: `backend/test/socket.test.js`.
 
 ## Pruebas
 
@@ -150,7 +150,7 @@ backend/
 └── src/
     ├── index.js          # punto de entrada: Express + Apollo + sesión + Socket.io
     ├── certificados.js   # carga los certificados o avisa de cómo generarlos
-    ├── socket.js         # Socket.io y evento intercambio:nuevo
+    ├── socket.js         # Socket.io: sesión, salas y eventos
     ├── db/               # conexión única a MongoDB (Mongoose)
     ├── usuario/          # typeDefs, resolvers, service, modelo
     ├── intercambio/      # igual
