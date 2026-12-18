@@ -150,7 +150,7 @@ backend/
 └── src/
     ├── index.js          # punto de entrada: Express + Apollo + sesión + Socket.io
     ├── certificados.js   # carga los certificados o avisa de cómo generarlos
-    ├── socket.js         # Socket.io y evento intercambio:nuevo
+    ├── socket.js         # Socket.io: sesión, salas y eventos
     ├── db/               # conexión única a MongoDB (Mongoose)
     ├── usuario/          # typeDefs, resolvers, service, modelo
     ├── intercambio/      # igual
