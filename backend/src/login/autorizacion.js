@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo diseño una tabla de permisos por rol y una función que compruebe si un usuario puede hacer una acción?"
+ * 2. "¿Cómo combino permisos por rol con comprobaciones de propiedad, por ejemplo ser el autor del recurso?"
+ */
 /**
  * @file Comprobaciones de acceso para los resolvers.
  */

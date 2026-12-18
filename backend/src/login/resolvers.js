@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo implemento login y logout con sesión de servidor en un resolver, guardando solo id, rol y email en la sesión?"
+ * 2. "¿Cómo destruyo la sesión y limpio la cookie al cerrar sesión?"
+ */
 /**
  * @file Resolvers del login.
  */

@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo configuro express-session con cookie HttpOnly, sameSite y secure, guardando las sesiones en MongoDB con connect-mongo?"
+ * 2. "¿Qué duración y opciones de cookie son razonables para una sesión de servidor?"
+ */
 /**
  * @file Configura la sesion del servidor.
  */

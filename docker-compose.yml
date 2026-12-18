@@ -1,3 +1,6 @@
+# Prompts (IA: Claude, Anthropic) Yeray
+# 1. "¿Cómo pongo el contexto de build en la raíz con el Dockerfile en backend/?"
+# 2. "¿Cómo monto certs/ en solo lectura sin copiarlo a la imagen y paso las variables desde un .env?"
 services:
   mongo:
     image: mongo:7

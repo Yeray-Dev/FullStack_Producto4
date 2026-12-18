@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Yeray
+ * 1. "¿Cómo pruebo con node:test una caché de lecturas, su invalidación tras una mutation y la deduplicación de peticiones simultáneas?"
+ */
 /**
  * @file Prueba de la caché y la deduplicación del cliente (frontend/js/graphql.js).
  * Sustituye fetch por una función falsa que cuenta las llamadas.

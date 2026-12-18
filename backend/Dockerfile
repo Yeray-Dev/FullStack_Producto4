@@ -1,3 +1,5 @@
+# Prompts (IA: Claude, Anthropic) Yeray
+# 1. "¿Cómo ajusto el Dockerfile al cambiar el contexto de build a la raíz del repo?"
 FROM node:22-slim
 WORKDIR /app
 

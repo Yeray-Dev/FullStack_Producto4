@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo pruebo login, roles y rechazo de acceso con node:test sin base de datos real?"
+ */
 /**
  * @file Prueba de login, roles y Socket.io sin MongoDB (con la sesión en memoria) (los services se sustituyen).
  * Ejecutar: npm test   (necesita Node 22.3+, usa mock.module)

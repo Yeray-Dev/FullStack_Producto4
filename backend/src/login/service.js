@@ -1,3 +1,7 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Shiny
+ * 1. "¿Cómo compruebo una contraseña con bcrypt sin revelar si falló el email o la contraseña?"
+ */
 /**
  * @file Logica del login: comprobar las credenciales.
  */

@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Marc
+ * 1. "¿Cuándo uso lean() y populate() y cómo hago una agregación para contar intercambios por idioma?"
+ * 2. "¿Cómo filtro lo que ve cada rol en las consultas?"
+ */
 /**
  * @file Acceso a datos de los intercambios con Mongoose.
  * Es el único módulo del dominio que usa el modelo Intercambio.

@@ -1,3 +1,9 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Yeray
+ * 1. "¿Cómo distingo en fetch un fallo de red, un error HTTP y el array errors de GraphQL, y en qué orden los compruebo?"
+ * 2. "¿Cómo pongo un timeout a un fetch y diferencio TimeoutError de AbortError?"
+ * 3. "¿Cómo evito peticiones duplicadas simultáneas y cuándo invalido una caché en memoria tras una mutation?"
+ */
 export class ErrorApi extends Error {
 	constructor(mensaje, code, extensions = {}) {
 		super(mensaje)

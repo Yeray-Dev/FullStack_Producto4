@@ -10,6 +10,9 @@
  * 2. "¿dónde se usa localStorage? ¿cómo estructuro exchanges y users para que persistan?"
  * 3. "formatea este intercambio a la versión que coincida con la de IndexedDB"
  * 4. "he borrado la base de datos pero la flag de siembra sigue activada, ¿cómo la reinicio?"
+ * 5. "¿Cómo migro funciones síncronas sobre localStorage a async/await sin romper las páginas que las llaman?"
+ * 6. "¿Cómo traduzco los datos del servidor (enums en mayúsculas, ids de texto) al formato que esperan las páginas?" * 5. "¿Cómo migro funciones síncronas sobre localStorage a async/await sin romper las páginas que las llaman?"
+ * 6. "¿Cómo traduzco los datos del servidor (enums en mayúsculas, ids de texto) al formato que esperan las páginas?"
  */
 
 /**

@@ -1,3 +1,8 @@
+/*
+ * Prompts (IA: Claude, Anthropic) Laura
+ * 1. "¿Cómo gestiono connect, disconnect y reconexión en socket.io-client y recargo los datos al reconectar?"
+ * 2. "¿Cuándo invalido la caché de lecturas al recibir un evento del servidor?"
+ */
 /**
  * @file Avisos en tiempo real con Socket.io (cliente).
  *
