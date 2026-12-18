@@ -5,7 +5,7 @@
  */
 import { GraphQLError } from "graphql"
 import * as service from "./service.js"
-import { exigirUsuario, exigirPermiso } from "../login/autorizacion.js"
+import { exigirAdmin, exigirUsuario, exigirPermiso } from "../login/autorizacion.js"
 import { validarUsuario } from "./validacion.js"
 
 const noEncontrado = (id) =>
@@ -29,11 +29,13 @@ const datosInvalidos = (errores) =>
  * @param {string} email - Email que se intentaba guardar.
  * @returns {Promise<Object>} Lo que devuelva el service.
  */
-const conEmailUnico = async (guardado, email) => {
+const conErroresClaros = async (guardado, email) => {
 	try {
 		return await guardado
 	} catch (error) {
 		if (error.code === 11000) throw emailRepetido(email)
+			if (error.name === "ValidationError")
+			throw datosInvalidos(Object.values(error.errors).map((fallo) => fallo.message))
 		throw error
 	}
 }
@@ -57,21 +59,23 @@ export const resolvers = {
 			const errores = validarUsuario(usuario)
 			if (errores.length) throw datosInvalidos(errores)
 			if (await service.buscarPorEmail(usuario.email)) throw emailRepetido(usuario.email)
-			return conEmailUnico(service.crear(usuario), usuario.email)
+			return conErroresClaros(service.crear(usuario), usuario.email)
 		},
 
 		actualizarUsuario: async (_padre, { id, cambios }, contexto) => {
 			exigirPermiso(contexto, "usuario:editar", { id })
+			if (cambios.role) exigirAdmin(contexto)
 			const errores = validarUsuario(cambios, false)
 			if (errores.length) throw datosInvalidos(errores)
 			if (cambios.email) {
 				const otro = await service.buscarPorEmail(cambios.email)
 				if (otro && otro.id !== id) throw emailRepetido(cambios.email)
 			}
-			const actualizado = await conEmailUnico(service.actualizar(id, cambios), cambios.email)
+			const actualizado = await conErroresClaros(service.actualizar(id, cambios), cambios.email)
 			if (!actualizado) throw noEncontrado(id)
 			return actualizado
 		},
+
 
 		borrarUsuario: async (_padre, { id }, contexto) => {
 			const admin = exigirPermiso(contexto, "usuario:borrar")
